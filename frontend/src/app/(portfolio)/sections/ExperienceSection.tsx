@@ -29,7 +29,7 @@ const ExperienceSection: React.FC<ExperienceSectionProps> = ({
           month="MAY"
           gradientClass="dark:from-gray-800 dark:to-curious-blue-700 from-curious-blue-100 to-curious-blue-300"
           experienceLogo={Profile}
-          experienceLogoClass="border-1 h-7"
+          experienceLogoClass="border-1"
           experienceTitle="박진완"
         >
           <ExperienceItemCotentText>1995. 05. 19</ExperienceItemCotentText>

@@ -42,7 +42,9 @@ const IntroSection: React.FC<IntroSectionProps> = ({ className }) => {
       <div className="flex w-full flex-col items-center justify-center pt-20 md:max-w-1/2 md:py-20">
         <Image
           src={profile}
-          alt="profile"
+          alt="박진완 프로필 사진"
+          preload
+          sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 50vw"
           className="max-w-1/2 rounded-full border-2 border-gray-700 bg-gray-200 md:max-w-3/5 xl:max-w-2/5"
         />
       </div>
@@ -63,15 +65,16 @@ const IntroSection: React.FC<IntroSectionProps> = ({ className }) => {
           <span className="font-bold">Full-stack Developer 박진완</span>입니다
           😄
         </p>
-        <div className="flex w-full flex-col items-center gap-4">
-          <div
+        <div className="flex w-full flex-col items-center gap-4 md:items-start">
+          <button
+            type="button"
             className="text-md mt-6 flex cursor-pointer flex-col items-center text-gray-700 md:mt-10 lg:mt-16 dark:text-gray-400"
             onClick={scrollToSecondSection}
           >
             <span className="hover:scale-110">Let&apos;s go !</span>
             <ChevronDownIcon className="mt-4 h-6 w-6 animate-bounce" />
             <ChevronDownIcon className="-mt-4 h-6 w-6 animate-bounce" />
-          </div>
+          </button>
         </div>
       </div>
     </section>

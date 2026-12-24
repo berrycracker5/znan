@@ -5,7 +5,6 @@ import GithubIcon from "@/assets/icons/github.svg";
 import InstagramIcon from "@/assets/icons/instagram.svg";
 import HabitstampLogo from "@/assets/images/logo-habitstamp.png";
 import HaruzogakLogo from "@/assets/images/logo-haruzogak.png";
-import InstouchLogo from "@/assets/images/logo-instouch.webp";
 import ZnanV1Logo from "@/assets/images/logo-znanv1.png";
 import ZnanV2Logo from "@/assets/images/profile.png";
 import { useSectionStore } from "@/stores/useSectionStore";
@@ -57,7 +56,7 @@ export default function MainSidebar() {
       },
     },
     {
-      className: "scale-140",
+      className: "scale-140 dark:bg-white",
       logo: HaruzogakLogo,
       label: "하루조각 회고",
       action: () => {
@@ -68,7 +67,7 @@ export default function MainSidebar() {
 
   const projectsItems = [
     {
-      className: "scale-120 scale-y-150",
+      className: "scale-140 object-cover object-top dark:bg-gray-200",
       logo: ZnanV2Logo,
       label: "Portfolio V2",
       action: () => {
@@ -90,12 +89,6 @@ export default function MainSidebar() {
       label: "Habitstamp",
       action: () => window.open("https://habitstamp.znan.online", "_blank"),
       className: "scale-180",
-    },
-    {
-      logo: InstouchLogo,
-      label: "Instouch",
-      action: () => window.open("https://instouch.site", "_blank"),
-      className: "scale-270",
     },
   ];
 
