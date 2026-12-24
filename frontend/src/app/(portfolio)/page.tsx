@@ -9,7 +9,7 @@ import ProjectSection from "./sections/ProjectSection";
 export default function Portfolio() {
   return (
     <>
-      <main className="flex flex-col items-start justify-center gap-30">
+      <main className="flex flex-col items-start justify-center gap-30 break-keep">
         <IntroSection />
         <AskMeSection />
         <ExperienceSection />

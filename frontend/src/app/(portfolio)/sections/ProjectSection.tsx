@@ -62,7 +62,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
               React 학습 이후 처음으로 만든 포트폴리오 웹사이트입니다.
               <br />
               당시 반응형을 고려하지 못하여 모바일 환경에서만 작동하는 귀여운
-              프로젝트 입니다 😅
+              프로젝트입니다 😅
             </>
           }
           badgeTextList={["React", "TypeScript", "NPM", "Git"]}
@@ -96,7 +96,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
               </div>
             </SystemDesignContent>
             <SystemDesignDescription>
-              React 개발 후 Github 에 올리고, Vercel 에서 해당 repository 를
+              React 개발 후 GitHub 에 올리고, Vercel 에서 해당 repository 를
               빌드한 뒤 배포하는 간단한 구성입니다. 도메인만 별도로 구매하여
               CNAME 연결하였습니다.
             </SystemDesignDescription>
@@ -112,11 +112,10 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           }
           title="HabitStamp"
           period="2023.08 ~ 2023.12"
-          description={`AWS 학습 이후 활용하기 위한 목적으로, 제가 쓰려고 만든 습관형성 어플리케이션 입니다.
-              캘린더에 성공여부를 체크하여 달성율을 확인하는 용도입니다 📆
+          description={`AWS 학습 이후 활용하기 위한 목적으로, 제가 쓰려고 만든 습관형성 어플리케이션입니다.
+              캘린더에 성공여부를 체크하여 달성률을 확인하는 용도입니다 📆
               `}
           badgeTextList={["React", "Spring Boot", "JAVA", "AWS"]}
-          visitLink="https://habitstamp.znan.online"
         >
           <SystemDesign>
             <SystemDesignContent className="grid grid-cols-[1fr_1fr_auto] grid-rows-8 gap-x-1 px-2 py-4">
@@ -194,7 +193,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           }
           title="CaringNote"
           period="2024.10 ~ 2025.02"
-          description={`Kakao Impact 에서 주최한 기술 중심의 사회문제해결 프로젝트 입니다💊
+          description={`Kakao Impact 에서 주최한 기술 중심의 사회문제해결 프로젝트입니다💊
             CaringNote 라는 LAB 에서 다른 팀원들과 함께 비영리단체의 복약상담 관리 시스템을 개발하는 프로젝트로서,
             저는 FE 개발을 담당하였습니다.
             `}
@@ -227,7 +226,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           }
           title="Instouch"
           period="2025.05 ~ 2025.07"
-          description={`제가 갖고 있는 모든 기술 스택을 활용해보고자 만든 어플리케이션 입니다🔥
+          description={`제가 갖고 있는 모든 기술 스택을 활용해보고자 만든 어플리케이션입니다🔥
           사용자의 응답을 기반으로, 비슷한 성향을 가진 사람들의 인스타그램 ID를 연결해주는 소셜 매칭 웹앱입니다.
           `}
           badgeTextList={[
@@ -235,14 +234,13 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
             "NodeJS",
             "Express",
             "PostgreSQL",
-            "Github Actions",
+            "GitHub Actions",
             "GHCR",
             "NGINX",
             "AWS EC2",
             "Docker",
             "Kubernetes",
           ]}
-          visitLink="https://instouch.site"
         >
           <SystemDesign>
             <SystemDesignContent className="flex flex-col items-center justify-center gap-4">
@@ -304,7 +302,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
                   <AwsEc2Banner className="border-candlelight-600 dark:border-candlelight-900 border-b-0 py-2.5" />
                 </div>
                 <div className="border-candlelight-600 dark:border-candlelight-900 col-span-7 col-start-1 row-span-11 row-start-4 mb-2 flex flex-col items-center justify-start gap-0 border-1 px-4 py-6">
-                  <div className="flex w-full flex-row items-center justify-center gap-4 border-1 border-gray-500 px-2 py-2 pl-13">
+                  <div className="flex w-full flex-row items-center justify-center gap-2 border-1 border-gray-500 px-2 py-2 md:gap-4 md:pl-13">
                     <NginxBanner />
                     <span className="text:md font-light md:text-xl">+</span>
                     <LetsEncryptBanner className="dark:bg-dark-background bg-white" />
@@ -352,8 +350,8 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
                           Pod (WAS)
                         </p>
                       </div>
-                      <div className="col-start-3 row-start-2 flex flex-row items-center justify-start md:justify-center">
-                        <PostgresBanner className="dark:bg-dark-background border-1 border-gray-500 bg-white" />
+                      <div className="col-start-3 row-start-2 flex flex-row items-center justify-center">
+                        <PostgresBanner className="dark:bg-dark-background border-1 border-gray-500 bg-white max-md:min-w-0 max-md:flex-col max-md:px-1 max-md:[&_p]:ml-0 max-md:[&_p]:text-xs" />
                       </div>
                     </div>
                   </div>
@@ -361,7 +359,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
               </div>
             </SystemDesignContent>
             <SystemDesignDescription>
-              React 와 Express 로 개발하여 Github 에 push 하면, GitHub Actions
+              React 와 Express 로 개발하여 GitHub 에 push 하면, GitHub Actions
               를 통해 Docker 이미지를 빌드하고 GitHub Container Registry 에
               업로드합니다. 해당 GHCR 을 바라보고 있는 Deployment 에 새로운
               image 를 pull 시키기 위해, 서버에 SSH 로 연결하여 명령하는
@@ -443,7 +441,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
                 </div>
               </div>
               <div className="col-start-1 row-start-6 flex items-center justify-center">
-                <InternetBanner className="rounded-full px-12" />
+                <InternetBanner className="rounded-full px-4 md:px-12" />
               </div>
               <div className="col-start-2 row-start-6 row-span-1 flex items-center justify-center flex-col gap-y-2">
                 <AwsApiGatewayBanner className="" />

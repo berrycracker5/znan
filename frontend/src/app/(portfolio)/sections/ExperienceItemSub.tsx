@@ -26,22 +26,22 @@ const ExperienceItemSub: React.FC<ExperienceItemSubProps> = ({
   return (
     <div
       className={clsx(
-        "flex w-full flex-row items-stretch justify-center pl-2 -mt-10",
+        "flex w-full flex-row items-stretch justify-start pl-2 -mt-10",
         className
       )}
     >
-      <div className={clsx("w-2 bg-gradient-to-b", gradientClass)} />
-      <div className="flex flex-col items-start justify-start pl-4">
+      <div className={clsx("w-2 shrink-0 bg-gradient-to-b", gradientClass)} />
+      <div className="flex w-13 shrink-0 flex-col items-end justify-start md:w-15 xl:w-17">
         <p className="font-medium md:text-lg xl:text-xl">{year}</p>
-        <p className="-mt-1 w-full text-end text-sm">{month}</p>
+        <p className="-mt-1 text-sm">{month}</p>
       </div>
-      <div className="flex w-full flex-col items-start justify-start pr-8 pb-8 pl-10 md:pl-20">
+      <div className="flex w-full flex-col items-start justify-start pb-8 pl-10 md:pr-8 md:pl-20">
         <div className="mb-8 flex w-full items-start gap-2 md:gap-6 xl:gap-10 mt-1">
           <Image
             src={experienceLogo}
             alt={experienceTitle}
             className={clsx(
-              "mt-1 inline-block h-6 w-6 rounded-full bg-white",
+              "mt-1 inline-block h-6 w-6 shrink-0 rounded-full bg-white object-cover object-top",
               experienceLogoClass
             )}
           />

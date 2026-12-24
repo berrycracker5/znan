@@ -27,7 +27,10 @@ const MorningRoutinePopover: React.FC<TmiPopoverProps> = ({
           {triggerText}
         </span>
       </PopoverTrigger>
-      <PopoverContent className="dark:bg-curious-blue-950 max-w-fit min-w-fit rounded-xl">
+      <PopoverContent
+        collisionPadding={16}
+        className="dark:bg-curious-blue-950 max-w-fit min-w-fit rounded-xl"
+      >
         <p>- 기상 후 내전근 스트레칭</p>
         <p>- 양치 후 물 마신 뒤 유산균 or 올리브오일 섭취</p>
         <p>- 전신 폼롤러 스트레칭</p>
