@@ -5,6 +5,7 @@ import GithubIcon from "@/assets/icons/github.svg";
 import InstagramIcon from "@/assets/icons/instagram.svg";
 import HabitstampLogo from "@/assets/images/logo-habitstamp.png";
 import HaruzogakLogo from "@/assets/images/logo-haruzogak.png";
+import VillagakLogo from "@/assets/images/logo-villagak.png";
 import ZnanV1Logo from "@/assets/images/logo-znanv1.png";
 import ZnanV2Logo from "@/assets/images/profile.png";
 import { useSectionStore } from "@/stores/useSectionStore";
@@ -66,6 +67,12 @@ export default function MainSidebar() {
   ];
 
   const projectsItems = [
+    {
+      className: "scale-125",
+      logo: VillagakLogo,
+      label: "빌라각",
+      action: () => window.open("https://villagak.com", "_blank"),
+    },
     {
       className: "scale-140 object-cover object-top dark:bg-gray-200",
       logo: ZnanV2Logo,

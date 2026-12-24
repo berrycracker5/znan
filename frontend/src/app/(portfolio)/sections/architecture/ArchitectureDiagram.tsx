@@ -44,6 +44,8 @@ export interface ArchEdge {
   step: number;
   label?: string;
   compactLabel?: string;
+  /** 선이 꺾이는 지점 (0~1, 기본: 가운데) */
+  bend?: number;
   wide: Route;
   compact: Route;
 }
@@ -66,7 +68,7 @@ interface DrawnEdge {
 /** Tailwind @2xl 과 같은 값 */
 const WIDE_MIN_WIDTH = 672;
 const CORNER = 8;
-const STEP_SECONDS = 0.8;
+const STEP_SECONDS = 1.1;
 
 const FLOW_TEXT: Record<Flow, string> = {
   request: "요청 흐름",
@@ -106,14 +108,19 @@ const anchor = (r: DOMRect, side: Side): Point => {
 
 const isVertical = (side: Side) => side === "t" || side === "b";
 
-const toPoints = (a: Point, b: Point, vertical: boolean): Point[] => {
+const toPoints = (
+  a: Point,
+  b: Point,
+  vertical: boolean,
+  bend = 0.5
+): Point[] => {
   const aligned = Math.abs(vertical ? a[0] - b[0] : a[1] - b[1]) < 1;
   if (aligned) return [a, vertical ? [a[0], b[1]] : [b[0], a[1]]];
   if (vertical) {
-    const midY = (a[1] + b[1]) / 2;
+    const midY = a[1] + (b[1] - a[1]) * bend;
     return [a, [a[0], midY], [b[0], midY], b];
   }
-  const midX = (a[0] + b[0]) / 2;
+  const midX = a[0] + (b[0] - a[0]) * bend;
   return [a, [midX, a[1]], [midX, b[1]], b];
 };
 
@@ -179,7 +186,7 @@ const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
         if (groupIds.has(edge.to))
           end[vertical ? 0 : 1] = start[vertical ? 0 : 1];
 
-        const points = toPoints(start, end, vertical);
+        const points = toPoints(start, end, vertical, edge.bend);
         const [p, q] = points.slice(-2);
         const text = isWide ? edge.label : (edge.compactLabel ?? edge.label);
         return [
@@ -328,7 +335,7 @@ const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                 className={clsx(
                   "transition-opacity duration-300",
                   FLOW_COLOR[edge.flow],
-                  active && active !== edge.flow && "opacity-20"
+                  active && active !== edge.flow && "opacity-25"
                 )}
               >
                 <path
@@ -409,7 +416,7 @@ const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                   label.vertical
                     ? "ml-2 -translate-y-1/2"
                     : "-mt-2 -translate-x-1/2 -translate-y-full",
-                  active && active !== edge.flow && "opacity-20"
+                  active && active !== edge.flow && "opacity-60"
                 )}
               >
                 {label.text}

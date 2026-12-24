@@ -6,6 +6,7 @@ import Ec2Icon from "@/assets/icons/aws-ec2.svg";
 import LambdaIcon from "@/assets/icons/aws-lambda.svg";
 import S3Icon from "@/assets/icons/aws-s3.svg";
 import ExpressIcon from "@/assets/icons/express.svg";
+import FastapiIcon from "@/assets/icons/fastapi.svg";
 import GhcrIcon from "@/assets/icons/ghcr.png";
 import GithubActionsIcon from "@/assets/icons/github-actions.svg";
 import GithubIcon from "@/assets/icons/github.svg";
@@ -17,12 +18,164 @@ import NodejsIcon from "@/assets/icons/nodejs.svg";
 import PostgresIcon from "@/assets/icons/postgres.svg";
 import ReactIcon from "@/assets/icons/react.svg";
 import SpringIcon from "@/assets/icons/spring.svg";
+import TypescriptIcon from "@/assets/icons/typescript.svg";
 import VercelIcon from "@/assets/icons/vercel.svg";
+import { ContainerIcon, LockKeyholeIcon } from "lucide-react";
 import Image from "next/image";
 import type { ArchitectureDiagramProps } from "./ArchitectureDiagram";
 
 const icon = "h-6 w-6 shrink-0";
 const groupIcon = "h-4 w-4 shrink-0";
+
+export const villagakDiagram: ArchitectureDiagramProps = {
+  title: "빌라각",
+  wideColumns: 5,
+  groups: [
+    {
+      id: "aws",
+      label: "AWS, Terraform",
+      labelAt: "top-right",
+      depth: 2,
+      tone: "amber",
+      wide: "1 / 2 / 3 / 5",
+      compact: "2 / 1 / 4 / 4",
+    },
+    {
+      id: "ec2",
+      label: "EC2, Docker",
+      labelAt: "top-right",
+      icon: <Ec2Icon className={groupIcon} />,
+      tone: "blue",
+      wide: "1 / 2 / 2 / 4",
+      compact: "2 / 1 / 3 / 3",
+    },
+    {
+      id: "dev",
+      label: "👨‍💻",
+      tone: "gray",
+      wide: "1 / 5 / 2 / 6",
+      compact: "5 / 2 / 6 / 3",
+    },
+  ],
+  nodes: [
+    {
+      id: "internet",
+      label: "Internet",
+      icon: <InternetIcon className={icon} />,
+      pill: true,
+      wide: "1 / 1 / 2 / 2",
+      compact: "1 / 1 / 2 / 3",
+    },
+    {
+      id: "caddy",
+      label: "Caddy",
+      sub: "HTTPS, WEB",
+      icon: <LockKeyholeIcon className={icon} />,
+      wide: "1 / 2 / 2 / 3",
+      compact: "2 / 1 / 3 / 2",
+    },
+    {
+      id: "api",
+      label: "FastAPI",
+      sub: "WAS",
+      icon: <FastapiIcon className={icon} />,
+      wide: "1 / 3 / 2 / 4",
+      compact: "2 / 2 / 3 / 3",
+    },
+    {
+      id: "db",
+      label: "PostgreSQL",
+      sub: "RDS, PostGIS",
+      icon: <PostgresIcon className={icon} />,
+      wide: "1 / 4 / 2 / 5",
+      compact: "2 / 3 / 3 / 4",
+    },
+    {
+      id: "ecr",
+      label: "ECR",
+      icon: (
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-[#ED7100] text-white">
+          <ContainerIcon className="h-4 w-4" />
+        </span>
+      ),
+      wide: "2 / 3 / 3 / 4",
+      compact: "3 / 2 / 4 / 3",
+    },
+    {
+      id: "actions",
+      label: "GitHub Actions",
+      icon: <GithubActionsIcon className={icon} />,
+      wide: "2 / 5 / 3 / 6",
+      compact: "4 / 2 / 5 / 3",
+    },
+    {
+      id: "code",
+      label: "TypeScript, Python",
+      icon: (
+        <>
+          <TypescriptIcon className={icon} />
+          <FastapiIcon className={icon} />
+        </>
+      ),
+      wide: "1 / 5 / 2 / 6",
+      compact: "5 / 2 / 6 / 3",
+    },
+  ],
+  edges: [
+    {
+      from: "internet",
+      to: "caddy",
+      flow: "request",
+      step: 0,
+      bend: 0.3,
+      wide: "rl",
+      compact: "bt",
+    },
+    {
+      from: "caddy",
+      to: "api",
+      flow: "request",
+      step: 1,
+      wide: "rl",
+      compact: "rl",
+    },
+    {
+      from: "api",
+      to: "db",
+      flow: "request",
+      step: 2,
+      wide: "rl",
+      compact: "rl",
+    },
+    {
+      from: "code",
+      to: "actions",
+      flow: "deploy",
+      step: 0,
+      label: "push",
+      wide: "bt",
+      compact: "tb",
+    },
+    {
+      from: "actions",
+      to: "ecr",
+      flow: "deploy",
+      step: 1,
+      label: "build",
+      wide: "lr",
+      compact: "tb",
+    },
+    {
+      from: "ecr",
+      to: "ec2",
+      flow: "deploy",
+      step: 2,
+      label: "image pull",
+      wide: "tb",
+      compact: "tb",
+    },
+  ],
+};
 
 export const portfolioV1Diagram: ArchitectureDiagramProps = {
   title: "Portfolio V1",
