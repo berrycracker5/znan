@@ -1,38 +1,22 @@
-import TerminalIcon from "@/assets/icons/terminal.svg";
 import CaringNoteLogo from "@/assets/images/logo-caringnote.png";
 import CkaLogo from "@/assets/images/logo-cka.png";
 import HabitstampLogo from "@/assets/images/logo-habitstamp.png";
 import InstouchLogo from "@/assets/images/logo-instouch.webp";
 import ZnanV1Logo from "@/assets/images/logo-znanv1.png";
-import AwsApiGatewayBanner from "@/components/banners/AwsApiGatewayBanner";
-import AwsCloudFrontBanner from "@/components/banners/AwsCloudFrontBanner";
-import AwsDynamoDBBanner from "@/components/banners/AwsDynamoDBBanner";
-import AwsEc2Banner from "@/components/banners/AwsEc2Banner";
-import AwsLambdaBanner from "@/components/banners/AwsLambdaBanner";
-import AwsS3Banner from "@/components/banners/AwsS3Banner";
-import CognitoBanner from "@/components/banners/CognitoBanner";
-import ExpressBanner from "@/components/banners/ExpressBanner";
-import GhcrBanner from "@/components/banners/GhcrBanner";
-import GithubActionsBanner from "@/components/banners/GithubActionsBanner";
-import GithubBanner from "@/components/banners/GithubBanner";
-import InternetBanner from "@/components/banners/InternetBanner";
-import KubernetesBanner from "@/components/banners/KubernetesBanner";
-import LetsEncryptBanner from "@/components/banners/LetsEncryptBanner";
-import NextjsBanner from "@/components/banners/NextjsBanner";
-import NginxBanner from "@/components/banners/NginxBanner";
-import NodejsBanner from "@/components/banners/NodejsBanner";
-import PostgresBanner from "@/components/banners/PostgresBanner";
-import ReactBanner from "@/components/banners/ReactBanner";
-import SpringBanner from "@/components/banners/SpringBanner";
-import VercelBanner from "@/components/banners/VercelBanner";
 import Image from "next/image";
 import React from "react";
 import PortfolioSection from "../components/PortfolioSection";
 import PortfolioSectionContent from "../components/PortfolioSectionContent";
 import PortfolioSectionTitle from "../components/PortfolioSectionTitle";
+import ArchitectureDiagram from "./architecture/ArchitectureDiagram";
+import {
+  habitstampV1Diagram,
+  habitstampV2Diagram,
+  instouchDiagram,
+  portfolioV1Diagram,
+} from "./architecture/diagrams";
 import ProjectItem from "./ProjectItem";
 import SystemDesign from "./SystemDesign";
-import SystemDesignContent from "./SystemDesignContent";
 import SystemDesignDescription from "./SystemDesignDescription";
 
 interface ProjectSectionProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -69,32 +53,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           visitLink="https://v1.znan.online"
         >
           <SystemDesign>
-            <SystemDesignContent className="grid grid-cols-[1fr_auto_1fr] grid-rows-5 gap-x-1 gap-y-0 px-1 py-4">
-              <div className="col-span-2 mt-2 ml-4 flex w-fit items-center justify-center border-1 border-gray-500 p-2 text-3xl md:mt-4 md:ml-10 md:px-4 lg:px-6">
-                <span className="">👨‍💻</span>
-                <ReactBanner className="mt-1 ml-2 md:ml-4 lg:ml-6 xl:ml-8" />
-              </div>
-              <div className="col-start-1 row-start-2 flex scale-y-130 items-center justify-center text-4xl font-light">
-                ↓
-              </div>
-              <div className="col-start-1 row-start-3 flex items-center justify-center">
-                <GithubBanner />
-              </div>
-              <div className="col-start-2 row-start-3 flex flex-col items-center justify-center">
-                <p className="text-2xl tracking-widest whitespace-nowrap md:scale-x-160">
-                  ┉ 👀 ┉
-                </p>
-              </div>
-              <div className="col-start-3 row-start-3 flex items-center justify-center">
-                <VercelBanner />
-              </div>
-              <div className="col-start-3 row-start-4 mr-12 mb-4 flex scale-120 items-center justify-center text-4xl font-light md:mr-14">
-                ↙
-              </div>
-              <div className="col-span-3 row-start-5 flex items-center justify-center">
-                <InternetBanner className="rounded-full px-12 md:px-20 md:py-4 lg:px-40 xl:px-48" />
-              </div>
-            </SystemDesignContent>
+            <ArchitectureDiagram {...portfolioV1Diagram} />
             <SystemDesignDescription>
               React 개발 후 GitHub 에 올리고, Vercel 에서 해당 repository 를
               빌드한 뒤 배포하는 간단한 구성입니다. 도메인만 별도로 구매하여
@@ -118,63 +77,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           badgeTextList={["React", "Spring Boot", "JAVA", "AWS"]}
         >
           <SystemDesign>
-            <SystemDesignContent className="grid grid-cols-[1fr_1fr_auto] grid-rows-8 gap-x-1 px-2 py-4">
-              <div className="col-span-2 flex w-full items-center justify-center">
-                <div className="flex w-fit items-center justify-center border-1 border-gray-500 p-2 text-3xl md:px-8 lg:px-16 xl:px-20">
-                  <ReactBanner className="" />
-                  <span className="mx-2 md:mx-4 xl:mx-6">👨‍💻</span>
-                  <SpringBanner className="" />
-                </div>
-              </div>
-              <div className="col-start-1 row-start-2 flex items-center justify-center pl-8">
-                <p className="w-full text-end text-4xl font-light">↓</p>
-                <p className="font-base w-full text-start text-sm">/build</p>
-              </div>
-              <div className="col-start-2 row-start-2 flex items-center justify-start">
-                <p className="w-full text-end text-4xl font-light">↓</p>
-                <p className="font-base w-full text-start text-sm">
-                  function.jar
-                </p>
-              </div>
-              <div className="col-start-1 row-start-3 flex items-center justify-center">
-                <AwsS3Banner className="" />
-              </div>
-              <div className="col-span-2 col-start-2 row-start-3 flex items-center justify-center md:justify-center">
-                <AwsLambdaBanner className="px-6" />
-              </div>
-              <div className="col-start-1 row-span-2 row-start-4 flex items-center justify-center">
-                <p className="w-full scale-y-200 text-center text-4xl font-light">
-                  ↓
-                </p>
-              </div>
-              <div className="col-span-2 col-start-2 row-span-2 row-start-4 flex items-center justify-center">
-                <p className="w-full scale-y-200 text-end text-4xl font-light">
-                  ↑
-                </p>
-                <div className="flex h-full w-full items-start justify-end md:pl-4">
-                  <AwsDynamoDBBanner className="" />
-                </div>
-              </div>
-              <div className="col-start-1 row-start-6 flex items-center justify-center">
-                <AwsCloudFrontBanner className="" />
-              </div>
-              <div className="col-start-1 row-start-7 flex items-center justify-center">
-                <p className="w-full scale-y-120 text-center text-4xl font-light">
-                  ↓
-                </p>
-              </div>
-              <div className="col-start-2 row-start-6 flex items-center justify-center">
-                <AwsApiGatewayBanner className="" />
-              </div>
-              <div className="col-start-2 row-start-7 flex items-center justify-center">
-                <p className="w-full scale-y-120 text-center text-4xl font-light">
-                  ↑
-                </p>
-              </div>
-              <div className="col-span-2 col-start-1 row-start-8 flex items-center justify-center">
-                <InternetBanner className="rounded-full px-12 md:px-20 md:py-4 lg:px-40 xl:px-48" />
-              </div>
-            </SystemDesignContent>
+            <ArchitectureDiagram {...habitstampV1Diagram} />
             <SystemDesignDescription>
               Local에서 React 를 빌드하여 S3 에 업로드하고, CloudFront 를 통해
               정적 파일 배포합니다. Spring Boot 로 작성한 백엔드 로직은 Lambda
@@ -243,121 +146,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           ]}
         >
           <SystemDesign>
-            <SystemDesignContent className="flex flex-col items-center justify-center gap-4">
-              {/* Devops */}
-              <p className="w-full px-4 pt-4 text-sm font-bold md:px-8">
-                DevOps
-              </p>
-              <div>
-                <div className="grid w-full grid-cols-3 grid-rows-6">
-                  <div className="col-span-3 col-start-1 row-start-1 flex w-full items-center justify-center">
-                    <div className="flex w-fit items-center justify-center border-1 border-gray-500 p-2 text-3xl md:px-8 lg:px-16 xl:px-20">
-                      <ReactBanner />
-                      <span className="mx-2 md:mx-4 xl:mx-6">👨‍💻</span>
-                      <ExpressBanner />
-                    </div>
-                  </div>
-                  <div className="col-span-3 col-start-1 row-start-2 flex items-center justify-center">
-                    <p className="w-full scale-y-150 pt-1 pr-3 text-center text-xl font-light">
-                      ↓
-                    </p>
-                  </div>
-                  <div className="col-span-3 row-start-3 flex items-center justify-center">
-                    <GithubBanner />
-                  </div>
-                  <div className="col-span-3 row-span-3 row-start-4 flex w-full flex-col items-center justify-center gap-y-6 border-1 border-gray-500 px-1 md:gap-y-8">
-                    <div className="flex w-full items-center justify-center gap-4">
-                      <GithubActionsBanner />
-                      <div className="w-fit">
-                        <p className="text-center text-sm">Build Image</p>
-                        <p className="-mt-1 w-full scale-x-150 text-center text-xl font-light">
-                          →
-                        </p>
-                      </div>
-                      <GhcrBanner />
-                    </div>
-                    <div className="flex w-fit flex-row items-center justify-center gap-2 border-1 border-gray-500 px-4 py-1">
-                      <TerminalIcon className="h-4 w-4" />
-                      <p className="text-sm">SSH : kubectl rollout restart</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Line */}
-              <div className="mt-2 h-1 w-full border-t-3 border-dotted border-gray-500" />
-
-              {/* Service */}
-              <p className="w-full px-4 pt-2 text-sm font-bold md:px-8">
-                Service
-              </p>
-              <div className="grid w-full grid-cols-7 grid-rows-14 px-1">
-                <div className="col-span-7 col-start-1 row-start-1 flex items-center justify-center">
-                  <InternetBanner className="rounded-full px-12 md:px-20 lg:px-40 xl:px-48" />
-                </div>
-                <div className="col-span-7 col-start-1 row-start-2 flex items-center justify-center">
-                  <p className="w-full text-center text-xl font-light">↓</p>
-                </div>
-                <div className="col-span-7 col-start-1 row-start-3 flex items-center justify-center">
-                  <AwsEc2Banner className="border-candlelight-600 dark:border-candlelight-900 border-b-0 py-2.5" />
-                </div>
-                <div className="border-candlelight-600 dark:border-candlelight-900 col-span-7 col-start-1 row-span-11 row-start-4 mb-2 flex flex-col items-center justify-start gap-0 border-1 px-4 py-6">
-                  <div className="flex w-full flex-row items-center justify-center gap-2 border-1 border-gray-500 px-2 py-2 md:gap-4 md:pl-13">
-                    <NginxBanner />
-                    <span className="text:md font-light md:text-xl">+</span>
-                    <LetsEncryptBanner className="dark:bg-dark-background bg-white" />
-                  </div>
-                  <p className="text-md w-full py-2 text-center font-light">
-                    ↓
-                  </p>
-                  <KubernetesBanner className="border-curious-blue-600 dark:border-curious-blue-800 border-b-0" />
-                  <div className="border-curious-blue-600 dark:border-curious-blue-800 flex w-full flex-col items-center justify-start gap-1 border-1 px-2 py-6">
-                    <p className="w-40 border-1 border-gray-500 px-8 py-1 text-center font-bold md:w-60 lg:w-80">
-                      GatewayClass
-                    </p>
-                    <p className="w-40 border-1 border-gray-500 px-8 py-1 text-center font-bold md:w-60 lg:w-80">
-                      Gateway
-                    </p>
-                    <p className="w-40 border-1 border-gray-500 px-8 py-1 text-center font-bold md:w-60 lg:w-80">
-                      HTTPRoute
-                    </p>
-                    <div className="grid w-full grid-cols-3 md:gap-x-2">
-                      <div className="col-start-1 row-start-1 ml-12 flex flex-row items-center justify-center md:ml-15">
-                        <p className="scale-y-120 text-lg font-light">↙</p>
-                        <p className="ml-1 text-sm font-light text-nowrap md:ml-4">
-                          /∗
-                        </p>
-                      </div>
-                      <div className="col-start-2 row-start-1 ml-12 flex flex-row items-center justify-center gap-y-2 py-2 md:ml-14">
-                        <p className="w-fit text-lg font-light">↓</p>
-                        <p className="ml-1 text-sm font-light text-nowrap md:ml-4">
-                          /api/∗
-                        </p>
-                      </div>
-                      <div className="col-start-1 row-start-2 flex flex-col items-center justify-center gap-y-0.5">
-                        <p className="w-18 border-1 border-gray-500 px-2 py-0.5 text-center font-bold md:w-30">
-                          Service
-                        </p>
-                        <p className="w-18 border-1 border-gray-500 px-2 py-2 text-center font-bold md:w-30">
-                          Pod (WEB)
-                        </p>
-                      </div>
-                      <div className="col-start-2 row-start-2 flex flex-col items-center justify-center gap-y-0.5">
-                        <p className="w-18 border-1 border-gray-500 px-2 py-0.5 text-center font-bold md:w-30">
-                          Service
-                        </p>
-                        <p className="w-18 border-1 border-gray-500 px-2 py-2 text-center font-bold md:w-30">
-                          Pod (WAS)
-                        </p>
-                      </div>
-                      <div className="col-start-3 row-start-2 flex flex-row items-center justify-center">
-                        <PostgresBanner className="dark:bg-dark-background border-1 border-gray-500 bg-white max-md:min-w-0 max-md:flex-col max-md:px-1 max-md:[&_p]:ml-0 max-md:[&_p]:text-xs" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </SystemDesignContent>
+            <ArchitectureDiagram {...instouchDiagram} />
             <SystemDesignDescription>
               React 와 Express 로 개발하여 GitHub 에 push 하면, GitHub Actions
               를 통해 Docker 이미지를 빌드하고 GitHub Container Registry 에
@@ -405,56 +194,7 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           visitLink="https://habitstamp.znan.online"
         >
           <SystemDesign>
-            <SystemDesignContent className="grid grid-cols-[1fr_1fr_auto] grid-rows-6 gap-x-1 px-2 py-4">
-              <div className="col-span-2 flex w-full items-center justify-center">
-                <div className="flex w-fit items-center justify-center border-1 border-gray-500 p-2 text-3xl md:px-8 lg:px-16 xl:px-20">
-                  <NextjsBanner className="" />
-                  <span className="mx-2 md:mx-4 xl:mx-6">👨‍💻</span>
-                  <NodejsBanner className="" />
-                </div>
-              </div>
-              <div className="col-start-1 row-start-2 flex items-center justify-center pl-8">
-                <p className="w-full text-end text-4xl font-light">↓</p>
-                <p className="font-base w-full text-start text-sm"></p>
-              </div>
-              <div className="col-start-2 row-start-2 flex items-center justify-start">
-                <p className="w-full text-end text-4xl font-light">↓</p>
-                <p className="font-base w-full text-start text-sm"></p>
-              </div>
-              <div className="col-start-1 row-span-1 row-start-3 flex items-center justify-center">
-                <VercelBanner />
-              </div>
-              <div className="col-span-2 col-start-2 row-start-3 flex items-center justify-center md:justify-center">
-                <AwsLambdaBanner className="px-6" />
-              </div>
-              <div className="col-start-1 row-span-2 row-start-4 flex items-center justify-center">
-                <p className="w-full scale-y-200 text-center text-4xl font-light">
-                  ↓
-                </p>
-              </div>
-              <div className="col-span-2 col-start-2 row-span-2 row-start-4 flex items-center justify-center">
-                <p className="w-full scale-y-200 text-end text-4xl font-light">
-                  ↑
-                </p>
-                <div className="flex h-full w-full items-start justify-end md:pl-4">
-                  <AwsDynamoDBBanner className="" />
-                </div>
-              </div>
-              <div className="col-start-1 row-start-6 flex items-center justify-center">
-                <InternetBanner className="rounded-full px-4 md:px-12" />
-              </div>
-              <div className="col-start-2 row-start-6 row-span-1 flex items-center justify-center flex-col gap-y-2">
-                <AwsApiGatewayBanner className="" />
-                <CognitoBanner className="" />
-              </div>
-              <div className="col-span-2 col-start-1 row-start-7 flex items-center justify-center">
-                <p className="w-full scale-y-120 sm:scale-x-180 text-center text-4xl font-light -mt-14 ml-4">
-                  →
-                </p>
-              </div>
-              <div className="col-span-2 col-start-1 row-start-8 flex items-center justify-center">
-              </div>
-            </SystemDesignContent>
+            <ArchitectureDiagram {...habitstampV2Diagram} />
             <SystemDesignDescription>
               Next.js 프론트엔드는 Vercel에서 호스팅되며, Amplify Auth를 통해
               Cognito 인증(이메일 + Google OAuth)을 처리합니다. 백엔드는 단일
