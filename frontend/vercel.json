@@ -8,7 +8,17 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/comment", "destination": "/", "permanent": true },
-    { "source": "/comment/:path*", "destination": "/", "permanent": true }
+    { "source": "/comment/:path*", "destination": "/", "permanent": true },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "permanent": true
+    },
+    {
+      "source": "/og/(znan-og|haruzogak-og).png",
+      "destination": "/og/home.png",
+      "permanent": true
+    }
   ],
   "headers": [
     {

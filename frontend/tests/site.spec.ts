@@ -269,3 +269,31 @@ test("첫 화면이 가볍다", async ({ page }) => {
   expect(size.script).toBeLessThan(3_000);
   expect(size.all).toBeLessThan(400_000);
 });
+
+test.describe("배포된 사이트", () => {
+  test.skip(!process.env.BASE_URL, "이동 규칙과 헤더는 Vercel이 붙인다");
+
+  for (const [from, to] of [
+    ["/comment", "/"],
+    ["/comment/haruzogak", "/"],
+    ["/resume/", "/resume"],
+    ["/sitemap.xml", "/sitemap-index.xml"],
+    ["/og/znan-og.png", "/og/home.png"],
+    ["/og/haruzogak-og.png", "/og/home.png"],
+  ] as const) {
+    test(`옛 주소 ${from}은 ${to}로 간다`, async ({ request, baseURL }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      const location = new URL(response.headers().location!, baseURL);
+      expect(location.pathname).toBe(to);
+      expect((await request.get(from)).status()).toBe(200);
+    });
+  }
+
+  test("보안 헤더를 붙인다", async ({ request }) => {
+    const headers = (await request.get("/")).headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["content-security-policy"]).toBe("frame-ancestors 'none'");
+    expect(headers["strict-transport-security"]).toContain("max-age=");
+  });
+});
