@@ -1,0 +1,97 @@
+---
+/** 밝은 화면은 낮, 어두운 화면은 밤. 고르기 전에는 기기 설정을 따른다 */
+---
+
+<fieldset class="daynight" hidden>
+  <legend class="sr-only">화면 밝기</legend>
+  <label>
+    <input type="radio" name="theme" value="light" />낮
+  </label>
+  <label>
+    <input type="radio" name="theme" value="dark" />밤
+  </label>
+</fieldset>
+
+<script>
+  const root = document.documentElement;
+  const picker = document.querySelector<HTMLFieldSetElement>(".daynight");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+
+  const show = () => {
+    const now = root.dataset.theme ?? (dark.matches ? "dark" : "light");
+    const input = picker?.querySelector<HTMLInputElement>(`[value="${now}"]`);
+    if (input) input.checked = true;
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+      meta.setAttribute("content", now === "dark" ? "#0d1730" : "#ffffff");
+  };
+
+  if (picker) {
+    picker.hidden = false;
+    show();
+    dark.addEventListener("change", show);
+    picker.addEventListener("change", (event) => {
+      root.dataset.theme = (event.target as HTMLInputElement).value;
+      try {
+        localStorage.setItem("theme", root.dataset.theme);
+      } catch {
+        // 저장이 막힌 브라우저에서는 이 페이지에서만 바뀐다
+      }
+      show();
+    });
+    // 뒤로 가기로 되살아난 페이지에도 다른 페이지에서 고른 밝기를 맞춘다
+    addEventListener("pageshow", ({ persisted }) => {
+      if (!persisted) return;
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved) root.dataset.theme = saved;
+      } catch {
+        return;
+      }
+      show();
+    });
+  }
+</script>
+
+<style>
+  .daynight {
+    display: flex;
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    padding: 3px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.5rem;
+    min-block-size: 2rem;
+    border-radius: 99px;
+    font-size: 0.9375rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    cursor: pointer;
+
+    &:has(:checked) {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 600;
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid var(--day);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+</style>

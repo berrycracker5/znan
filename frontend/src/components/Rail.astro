@@ -1,0 +1,77 @@
+---
+/**
+ * 퇴근 후 선이 회사 선에서 갈라지거나(split) 다시 합쳐지는(join) 자리.
+ * 테두리와 둥근 모서리만으로 그려서 화면 폭이 바뀌어도 굵기와 곡선이 그대로다.
+ */
+interface Props {
+  shape: "split" | "join";
+}
+
+const { shape } = Astro.props;
+---
+
+<div class={shape} aria-hidden="true">
+  <i class="top"></i>
+  <i class="low"></i>
+</div>
+
+<style>
+  div {
+    --turn: min(1.75rem, (var(--bx) - var(--ax)) / 2);
+
+    position: relative;
+    block-size: calc(var(--turn) * 2 - var(--rail));
+  }
+
+  i {
+    position: absolute;
+    block-size: var(--turn);
+    border: 0 solid var(--eve);
+  }
+
+  .top {
+    inset-block-start: 0;
+  }
+
+  .low {
+    inset-block-end: 0;
+  }
+
+  /* 회사 선을 따라 내려오다 오른쪽으로 꺾고, 다시 아래로 꺾는다 */
+  .split {
+    .top {
+      inset-inline-start: calc(var(--ax) - var(--rail) / 2);
+      inline-size: var(--turn);
+      border-inline-start-width: var(--rail);
+      border-block-end-width: var(--rail);
+      border-end-start-radius: var(--turn);
+    }
+
+    .low {
+      inset-inline-start: calc(var(--ax) - var(--rail) / 2 + var(--turn));
+      inline-size: calc(var(--bx) - var(--ax) + var(--rail) - var(--turn));
+      border-block-start-width: var(--rail);
+      border-inline-end-width: var(--rail);
+      border-start-end-radius: var(--turn);
+    }
+  }
+
+  /* 거꾸로, 내려오다 왼쪽으로 꺾어 회사 선에 붙는다 */
+  .join {
+    .top {
+      inset-inline-start: calc(var(--ax) - var(--rail) / 2 + var(--turn));
+      inline-size: calc(var(--bx) - var(--ax) + var(--rail) - var(--turn));
+      border-block-end-width: var(--rail);
+      border-inline-end-width: var(--rail);
+      border-end-end-radius: var(--turn);
+    }
+
+    .low {
+      inset-inline-start: calc(var(--ax) - var(--rail) / 2);
+      inline-size: var(--turn);
+      border-inline-start-width: var(--rail);
+      border-block-start-width: var(--rail);
+      border-start-start-radius: var(--turn);
+    }
+  }
+</style>

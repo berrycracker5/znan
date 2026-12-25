@@ -1,0 +1,460 @@
+---
+import { diagrams, type DiagramId } from "../data/diagrams";
+import { describe, layout } from "../lib/diagram";
+import { icon } from "../lib/icons";
+
+interface Props {
+  id: DiagramId;
+  /** 흐름마다 붙는 설명. 이름을 누르면 그 흐름이 움직인다 */
+  request: string;
+  deploy: string;
+}
+
+const { id, request, deploy } = Astro.props;
+const diagram = diagrams[id];
+const label = describe(diagram);
+const views = (["wide", "compact"] as const).map((view) => ({
+  view,
+  ...layout(diagram, view),
+}));
+---
+
+<figure class="diagram">
+  {views.map(({ view, width, height, nodes, groups, edges }) => (
+    <svg
+      class={view}
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      role="img"
+      aria-label={label}
+    >
+      {groups.map(
+        ({ id: group, label: name, icon: mark, labelAt, inner, box }) => {
+          const art = mark && icon(mark, `${id}-${view}-${group}`);
+          const y = labelAt === "bottom-left" ? box.y + box.h - 11 : box.y + 20;
+          const right = labelAt === "top-right";
+          const x = right ? box.x + box.w - 10 : box.x + 10 + (art ? 20 : 0);
+          return (
+            <g class:list={["group", { inner }]}>
+              <rect
+                class="box"
+                x={box.x}
+                y={box.y}
+                width={box.w}
+                height={box.h}
+                rx="6"
+              />
+              {art && !right && (
+                <svg
+                  x={box.x + 10}
+                  y={y - 12}
+                  width="15"
+                  height="15"
+                  viewBox={art.viewBox}
+                  set:html={art.body}
+                />
+              )}
+              <text x={x} y={y} text-anchor={right ? "end" : "start"}>
+                {name}
+              </text>
+            </g>
+          );
+        }
+      )}
+      {edges.map(({ flow, step, steps, path, arrow, label: text }) => (
+        <g class:list={["edge", flow]}>
+          <path class="line" d={path} />
+          <path class="arrow" d={arrow} />
+          <path
+            class={`dot steps-${steps} step-${step}`}
+            d={path}
+            pathLength="1"
+          />
+          {text && (
+            <text
+              x={text.x}
+              y={text.y}
+              text-anchor={text.side ? "start" : "middle"}
+            >
+              {text.text}
+            </text>
+          )}
+        </g>
+      ))}
+      {nodes.map(({ id: node, label: name, lines, sub, icons, pill, box }) => {
+        const split = lines && name.length * 7.4 > box.w - 8;
+        const rows = [...(split ? lines : [name])];
+        const cx = box.x + box.w / 2;
+        const art = icons.map((n, i) => icon(n, `${id}-${view}-${node}-${i}`));
+        const size = pill ? 18 : 26;
+        const tall = size + 10 + rows.length * 16 + (sub ? 15 : 0);
+        const top = box.y + (box.h - tall) / 2;
+        const row = icons.length * size + (icons.length - 1) * 6;
+        return (
+          <g class="node">
+            <rect
+              class="box"
+              x={box.x}
+              y={box.y}
+              width={box.w}
+              height={box.h}
+              rx={pill ? box.h / 2 : 6}
+            />
+            {art.map((a, i) => (
+              <svg
+                x={pill ? box.x + 14 : cx - row / 2 + i * (size + 6)}
+                y={pill ? box.y + (box.h - size) / 2 : top}
+                width={size}
+                height={size}
+                viewBox={a.viewBox}
+                set:html={a.body}
+              />
+            ))}
+            {pill ? (
+              <text x={box.x + 39} y={box.y + box.h / 2 + 5}>
+                {name}
+              </text>
+            ) : (
+              rows.map((line, i) => (
+                <text x={cx} y={top + size + 22 + i * 16} text-anchor="middle">
+                  {line}
+                </text>
+              ))
+            )}
+            {sub && (
+              <text
+                class="sub"
+                x={cx}
+                y={top + size + 21 + rows.length * 16}
+                text-anchor="middle"
+              >
+                {sub}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  ))}
+  <figcaption class="flows">
+    {[
+      { flow: "request", name: "요청 흐름", text: request },
+      { flow: "deploy", name: "배포 흐름", text: deploy },
+    ].map(({ flow, name, text }) => (
+      <div class={flow}>
+        <label>
+          <input type="checkbox" />
+          <svg width="26" height="12" aria-hidden="true">
+            <path d="M0 6h26" />
+            <circle cx="13" cy="6" r="5" />
+          </svg>
+          {name}
+        </label>
+        <p>{text}</p>
+      </div>
+    ))}
+  </figcaption>
+</figure>
+
+<style>
+  .diagram {
+    container-type: inline-size;
+    background: var(--paper);
+  }
+
+  .flows {
+    display: grid;
+    gap: 1.75rem;
+    margin-block-start: 2rem;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      inline-size: fit-content;
+      min-block-size: 2.75rem;
+      padding-inline: 1rem 1.125rem;
+      border: 1.5px solid currentColor;
+      border-radius: 99px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:has(:checked) {
+        background: currentColor;
+
+        /* 바탕을 글자색으로 채우고 글자는 종이색으로 뒤집는다 */
+        -webkit-text-fill-color: var(--paper);
+
+        svg {
+          color: var(--paper);
+        }
+      }
+
+      &:has(:focus-visible) {
+        outline: 3px solid var(--day);
+        outline-offset: 2px;
+      }
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    path {
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    circle {
+      fill: currentColor;
+    }
+
+    .deploy path {
+      stroke-dasharray: 5 3.4;
+    }
+
+    p {
+      margin-block-start: 0.75rem;
+      max-inline-size: 34em;
+      color: var(--ink);
+    }
+  }
+
+  .request {
+    color: var(--eve-text);
+  }
+
+  .deploy {
+    color: var(--ink-soft);
+  }
+
+  .wide,
+  .compact {
+    block-size: auto;
+    margin-inline: auto;
+  }
+
+  .wide {
+    display: none;
+    inline-size: 100%;
+  }
+
+  .compact {
+    inline-size: min(100%, 26rem);
+  }
+
+  @container (width >= 40rem) {
+    .flows {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    .wide {
+      display: block;
+    }
+
+    .compact {
+      display: none;
+    }
+  }
+
+  text {
+    fill: currentColor;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .compact text {
+    font-size: 13px;
+  }
+
+  .group {
+    color: var(--ink-soft);
+
+    .box {
+      fill: none;
+      stroke: var(--rule);
+      stroke-width: 1.5;
+    }
+
+    &.inner .box {
+      fill: var(--wash);
+    }
+
+    text {
+      font-size: 12px;
+    }
+  }
+
+  .node {
+    color: var(--ink);
+
+    .box {
+      fill: var(--paper);
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+
+    .sub {
+      fill: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 400;
+    }
+  }
+
+  .edge {
+    transition: opacity 0.25s;
+
+    text {
+      fill: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 500;
+      /* 선과 겹쳐도 읽히게 바탕색 테두리를 두른다 */
+      paint-order: stroke;
+      stroke: var(--paper);
+      stroke-width: 5px;
+      stroke-linejoin: round;
+    }
+  }
+
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+
+  .edge.deploy .line {
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  .edge.request {
+    color: var(--eve);
+  }
+
+  .arrow {
+    fill: currentColor;
+  }
+
+  /* 길이가 거의 없는 점선 한 토막이 선을 따라 움직인다 */
+  .dot {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-dasharray: 0.001 2;
+    visibility: hidden;
+  }
+
+  .diagram:has(.flows .request :checked) .edge.request .dot,
+  .diagram:has(.flows .deploy :checked) .edge.deploy .dot {
+    visibility: visible;
+    opacity: 0;
+    animation: pass-1 1.1s linear infinite;
+
+    &.steps-2 {
+      animation-name: pass-2;
+      animation-duration: 2.2s;
+    }
+
+    &.steps-3 {
+      animation-name: pass-3;
+      animation-duration: 3.3s;
+    }
+
+    &.steps-4 {
+      animation-name: pass-4;
+      animation-duration: 4.4s;
+    }
+
+    &.step-1 {
+      animation-delay: 1.1s;
+    }
+
+    &.step-2 {
+      animation-delay: 2.2s;
+    }
+
+    &.step-3 {
+      animation-delay: 3.3s;
+    }
+  }
+
+  /* 하나만 골랐을 때는 다른 흐름을 뒤로 물린다 */
+  .diagram:has(.flows .request :checked):not(:has(.flows .deploy :checked))
+    .edge.deploy,
+  .diagram:has(.flows .deploy :checked):not(:has(.flows .request :checked))
+    .edge.request {
+    opacity: 0.25;
+  }
+
+  @keyframes pass-1 {
+    from {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes pass-2 {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    50% {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+
+    50.01%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes pass-3 {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    33.33% {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+
+    33.34%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes pass-4 {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    25% {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+
+    25.01%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+</style>

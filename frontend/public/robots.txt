@@ -1,9 +1,4 @@
-# *
 User-agent: *
 Allow: /
 
-# Host
-Host: https://znan.online
-
-# Sitemaps
-Sitemap: https://znan.online/sitemap.xml
+Sitemap: https://www.znan.online/sitemap-index.xml

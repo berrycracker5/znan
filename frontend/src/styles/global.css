@@ -1,0 +1,203 @@
+/*
+ * 색은 뜻이 있다.
+ * 파랑은 낮에 회사에서 한 일, 주황은 퇴근 후 만든 것이다. 다른 데는 쓰지 않는다.
+ */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#ffffff, #0d1730);
+  --wash: light-dark(#f1f4f9, #16223f);
+  --ink: light-dark(#14213d, #edf1fa);
+  --ink-soft: light-dark(#4c5874, #aeb9d1);
+  --rule: light-dark(#cbd4e3, #35466d);
+  --day: light-dark(#1b62d8, #7db0ff);
+  --eve: light-dark(#e2590f, #ffa15a);
+  --eve-text: light-dark(#b3430a, #ffa15a);
+
+  --page: 72rem;
+  --edge: clamp(1.25rem, 5vw, 4rem);
+
+  /* 두 선의 자리. 구성도와 같은 굵기로 페이지 전체를 지난다 */
+  --rail: 3px;
+  --ax: 0.5rem;
+  --bx: 1.625rem;
+  --text-x: 3.25rem;
+  --stop: 1.0625rem;
+
+  font-family: var(--font-pretendard);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (width >= 62rem) {
+  :root {
+    --col: 22.5rem;
+    --bx: calc(var(--col) + var(--ax));
+    --text-x: 2.75rem;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* light-dark()를 모르는 브라우저는 밝은 화면으로 본다 */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --paper: #ffffff;
+    --wash: #f1f4f9;
+    --ink: #14213d;
+    --ink-soft: #4c5874;
+    --rule: #cbd4e3;
+    --day: #1b62d8;
+    --eve: #e2590f;
+    --eve-text: #b3430a;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-inline-size: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--day);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--eve) 30%, transparent);
+}
+
+.wrap {
+  inline-size: min(var(--page), 100% - 2 * var(--edge));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  translate: 0 -200%;
+}
+
+.skip:focus {
+  translate: 0 0;
+}
+
+/* 첫 화면의 제목이 상세 페이지의 제목으로 이어진다 */
+@view-transition {
+  navigation: auto;
+}
+
+[data-morph="villagak"] {
+  view-transition-name: villagak;
+}
+
+[data-morph="habitstamp"] {
+  view-transition-name: habitstamp;
+}
+
+[data-morph="instouch"] {
+  view-transition-name: instouch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+}
