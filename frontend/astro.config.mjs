@@ -1,7 +1,8 @@
 // @ts-check
 import { createHash } from "node:crypto";
 import sitemap from "@astrojs/sitemap";
-import { defineConfig, fontProviders } from "astro/config";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
 import { themeInit } from "./src/lib/theme-init.mjs";
 
 /** @type {`sha256-${string}`} */
@@ -20,7 +21,6 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "img-src 'self' data:",
-        "font-src 'self'",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'none'",
@@ -28,32 +28,5 @@ export default defineConfig({
       scriptDirective: { hashes: [themeInitHash] },
     },
   },
-  fonts: [
-    {
-      provider: fontProviders.local(),
-      name: "Pretendard",
-      cssVariable: "--font-pretendard",
-      fallbacks: [
-        "Apple SD Gothic Neo",
-        "Noto Sans KR",
-        "Malgun Gothic",
-        "sans-serif",
-      ],
-      options: {
-        variants: [
-          {
-            src: ["./src/assets/fonts/pretendard-subset.woff2"],
-            weight: "400 800",
-            style: "normal",
-          },
-        ],
-      },
-    },
-  ],
-  vite: {
-    build: {
-      // light-dark()와 중첩 규칙을 그대로 쓸 수 있는 브라우저부터
-      cssTarget: ["chrome123", "edge123", "firefox128", "safari17.5"],
-    },
-  },
+  vite: { plugins: [tailwindcss()] },
 });

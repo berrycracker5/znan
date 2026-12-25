@@ -1,4 +1,5 @@
 ---
+import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 ---
 
@@ -6,79 +7,22 @@ import Base from "../layouts/Base.astro";
   title="페이지를 찾을 수 없습니다 | 박진완"
   description="주소가 바뀌었거나 잘못 적혔습니다."
   path="404"
-  og="home"
   noindex
 >
-  <div class="wrap">
-    <h1>여기에는 페이지가 없습니다</h1>
-    <p>주소가 바뀌었거나 잘못 적혔을 수 있습니다.</p>
-    <p>
-      <a href="/">첫 화면으로 가기</a>
-    </p>
+  <div class="flex min-h-[70vh] w-full flex-col items-center justify-center gap-4 px-6 pt-20 text-center break-keep">
+    <h1 class="text-2xl font-bold tracking-wide xl:text-3xl">
+      페이지를 찾을 수 없습니다
+    </h1>
+    <p class="font-light">주소가 바뀌었거나 잘못 적혔을 수 있습니다.</p>
+    <a
+      href="/"
+      class="group mt-4 text-sm italic underline-offset-4 hover:underline md:text-base"
+    >
+      Home
+      <Icon
+        name="arrow-right"
+        class="ml-1 inline-block h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
+      />
+    </a>
   </div>
 </Base>
-
-<style>
-  /* 두 선이 제목 앞 정거장에서 끝난다 */
-  div {
-    --from: clamp(3rem, 12vw, 9rem);
-    --size: clamp(1.75rem, 1.05rem + 3vw, 3.5rem);
-    --mid: calc(var(--size) * 0.65);
-    --bx: 1.625rem;
-
-    position: relative;
-    margin-block-start: var(--from);
-    padding-inline-start: 3.25rem;
-  }
-
-  div::before,
-  div::after,
-  h1::before,
-  h1::after {
-    content: "";
-    position: absolute;
-    inset-block-start: calc(-1 * var(--from));
-    inset-inline-start: calc(var(--ax) - var(--rail) / 2);
-    inline-size: var(--rail);
-    block-size: calc(var(--from) + var(--mid));
-    background: var(--day);
-  }
-
-  div::after {
-    inset-inline-start: calc(var(--bx) - var(--rail) / 2);
-    background: var(--eve);
-  }
-
-  h1::before,
-  h1::after {
-    z-index: 1;
-    inset-block-start: calc(var(--mid) - var(--stop) / 2);
-    inset-inline-start: calc(var(--ax) - var(--stop) / 2);
-    inline-size: var(--stop);
-    block-size: var(--stop);
-    border: var(--rail) solid var(--day);
-    border-radius: 50%;
-    background: var(--paper);
-  }
-
-  h1::after {
-    inset-inline-start: calc(var(--bx) - var(--stop) / 2);
-    border-color: var(--eve);
-  }
-
-  h1 {
-    font-size: var(--size);
-    font-weight: 700;
-  }
-
-  p {
-    margin-block-start: 0.75rem;
-    font-size: 1.1875rem;
-  }
-
-  a {
-    display: inline-block;
-    padding-block: 0.5rem;
-    font-weight: 600;
-  }
-</style>

@@ -1,7 +1,8 @@
 ---
-title: 대한항공 고객 데이터 플랫폼
 start: "2025-11"
-ongoing: true
+logo: ../../assets/images/logo-koreanair.png
 ---
 
-플랫폼의 엔진 로직과 데이터 파이프라인을 개발합니다. 대한항공 직원이 쓰는 웹 서비스도 함께 맡고 있습니다.
+**대한항공** Customer Data Platform
+
+Cloud Native 기반 데이터 플랫폼 운영

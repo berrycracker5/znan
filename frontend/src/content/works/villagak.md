@@ -1,33 +1,27 @@
 ---
 title: 빌라각
-start: "2026-11"
-ongoing: true
-summary: 서울 재개발 구역의 빌라 실거래가, 노후도, 공시가격 순위를 지도에서 한 번에 보는 서비스입니다. 기획부터 개발, 운영까지 직접 합니다.
+order: 7
+period: "2026.11 ~ 현재"
+logo: ../../assets/images/logo-villagak.png
 tech:
-  [
-    TypeScript,
-    Vite,
-    Python,
-    FastAPI,
-    PostgreSQL,
-    PostGIS,
-    Caddy,
-    Docker,
-    AWS EC2,
-    AWS RDS,
-    GitHub Actions,
-    Terraform,
-  ]
-link:
-  label: villagak.com 열기
-  url: https://villagak.com
-page:
-  description: 서울 재개발 구역의 빌라 실거래가, 노후도, 공시가격 순위를 지도에서 보는 서비스 빌라각의 구조를 소개합니다.
-  diagrams:
-    - id: villagak
-      title: 요청과 배포가 서버에서 만납니다
-      request: Caddy가 HTTPS와 정적 화면을 맡고, API 요청은 FastAPI로 넘깁니다. 구역 경계와 필지 계산은 PostGIS가 합니다. 인프라는 모두 Terraform으로 관리합니다.
-      deploy: main에 병합하면 GitHub Actions가 이미지를 만들어 ECR에 올리고 EC2에 배포합니다. 새 API가 정상인지 확인한 뒤 바꾸는 블루그린 방식이라 배포 중에도 서비스가 끊기지 않습니다.
+  - TypeScript
+  - Vite
+  - Python
+  - FastAPI
+  - PostgreSQL
+  - PostGIS
+  - Caddy
+  - Docker
+  - AWS EC2
+  - AWS RDS
+  - GitHub Actions
+  - Terraform
+visit: https://villagak.com
+diagram: villagak
+design:
+  - Caddy 가 HTTPS 와 정적 화면을 맡고, API 요청은 FastAPI 로 전달합니다. 구역 경계와 필지 계산은 PostGIS 로 처리하며, 모든 인프라는 Terraform 으로 관리합니다.
+  - main 에 병합하면 GitHub Actions 가 이미지를 빌드하여 ECR 에 올리고 EC2 에 배포합니다. 새 API 가 정상인지 확인한 뒤 교체하는 Blue-Green 방식으로, 배포 중에도 서비스가 끊기지 않습니다.
 ---
 
-지도에서 공식 재개발 구역을 고르거나 동네를 직접 그려 분석합니다. 실거래가부터 노후도, 내 공시가격이 그 구역에서 몇 번째인지까지 한 화면에서 이어 봅니다.
+서울 재개발 구역의 빌라 실거래가, 노후도, 공시가격 순위를 지도에서 한 번에 보는 서비스입니다 🏘️\
+구역을 직접 그리거나 공식 구역을 골라 분석할 수 있으며, 기획부터 개발, 운영까지 직접 하고 있습니다.

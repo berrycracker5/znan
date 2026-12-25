@@ -15,13 +15,16 @@ const sources = new Map(
 const PAINT =
   /\s(fill|stroke|stroke-width|stroke-linecap|stroke-linejoin)="[^"]*"/g;
 
+let used = 0;
+
 /**
- * 아이콘을 다른 SVG 안에 넣을 수 있는 조각으로 바꾼다.
- * 같은 아이콘을 여러 번 써도 id가 겹치지 않게 쓰는 곳마다 앞말을 붙인다.
+ * 아이콘 파일을 화면에 넣을 수 있는 조각으로 바꾼다.
+ * 같은 아이콘을 여러 번 써도 id가 겹치지 않게 쓸 때마다 앞말을 붙인다.
  */
-export function icon(name: string, scope: string) {
+export function icon(name: string) {
   const svg = sources.get(name);
   if (!svg) throw new Error(`아이콘이 없습니다: ${name}`);
+  const scope = `i${used++}`;
   const root = svg.match(/<svg\b[^>]*>/)?.[0] ?? "";
   const viewBox = root.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 24 24";
   const paint = (root.match(PAINT) ?? []).join("");

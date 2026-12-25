@@ -1,0 +1,48 @@
+---
+import Icon from "./Icon.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+interface Props {
+  home: boolean;
+}
+
+const { home } = Astro.props;
+---
+
+<header class="fixed top-0 left-0 z-50 h-12 w-full bg-gray-100 shadow-sm transition-transform duration-300 max-lg:data-away:not-has-focus-visible:-translate-y-full md:h-16 dark:bg-gray-800">
+  <div class="flex h-full w-full items-center justify-between pr-4 pl-2 md:pr-8 md:pl-4">
+    <div class="flex items-center justify-center">
+      <button
+        type="button"
+        data-menu-toggle
+        aria-label="메뉴"
+        aria-expanded="false"
+        class="hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:hover:bg-accent/50 inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md transition-all outline-none hover:scale-110 focus-visible:ring-[3px]"
+      >
+        <Icon name="menu" class="size-6 shrink-0" />
+      </button>
+      <a
+        href={home ? "#intro" : "/"}
+        class="ml-1 text-xl font-bold md:ml-4"
+        aria-label="ZNAN 첫 화면"
+      >
+        ZNAN
+      </a>
+    </div>
+    <ThemeSwitch />
+  </div>
+</header>
+
+<script>
+  // 좁은 화면에서는 아래로 내릴 때 머리글을 감추고 위로 올리면 다시 보인다
+  const header = document.querySelector("header");
+  let last = scrollY;
+  addEventListener(
+    "scroll",
+    () => {
+      header?.toggleAttribute("data-away", scrollY > last && scrollY > 50);
+      last = scrollY;
+    },
+    { passive: true }
+  );
+</script>

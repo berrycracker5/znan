@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import { type CollectionEntry, render } from "astro:content";
+
+interface Props {
+  job: CollectionEntry<"jobs">;
+  /** 위에서부터 몇 번째인지. 선의 색이 아래로 갈수록 짙어진다 */
+  index: number;
+}
+
+const { job, index } = Astro.props;
+const { title, start, logo, logoBorder } = job.data;
+const { Content } = await render(job);
+const [year, month] = start.split("-") as [string, string];
+const monthName = new Date(`${start}-01T00:00:00Z`)
+  .toLocaleString("en-US", { month: "short", timeZone: "UTC" })
+  .toUpperCase();
+
+const gradients = [
+  "from-curious-blue-100 to-curious-blue-300 dark:from-gray-800 dark:to-curious-blue-700",
+  "from-curious-blue-300 to-curious-blue-500 dark:from-curious-blue-700 dark:to-curious-blue-700",
+  "from-curious-blue-500 to-curious-blue-500 dark:from-curious-blue-700 dark:to-curious-blue-700",
+  "from-curious-blue-500 to-curious-blue-600 dark:from-curious-blue-700 dark:to-curious-blue-700",
+  "from-curious-blue-600 to-curious-blue-700 dark:from-curious-blue-700 dark:to-curious-blue-500",
+  "from-curious-blue-700 to-curious-blue-700 dark:from-curious-blue-500 dark:to-curious-blue-300",
+];
+---
+
+<li
+  class:list={[
+    "flex w-full flex-row items-stretch justify-start pl-2",
+    !title && "-mt-10",
+  ]}
+>
+  <div
+    class:list={[
+      "w-2 shrink-0 bg-linear-to-b",
+      gradients[Math.min(index, gradients.length - 1)],
+    ]}
+  ></div>
+  <time
+    datetime={`${year}-${month}`}
+    class="flex w-13 shrink-0 flex-col items-end justify-start md:w-15 xl:w-17"
+  >
+    <span class="font-medium md:text-lg xl:text-xl">{year}</span>
+    <span class="-mt-1 text-sm">{monthName}</span>
+  </time>
+  <div class="flex w-full flex-col items-start justify-start pb-8 pl-10 md:pr-8 md:pl-20">
+    <div
+      class:list={[
+        "mb-8 flex w-full items-start gap-2 md:gap-6 xl:gap-10",
+        !title && "mt-1",
+      ]}
+    >
+      <Image
+        src={logo}
+        alt=""
+        width={72}
+        class:list={[
+          "mt-1 inline-block h-6 w-6 shrink-0 rounded-full bg-white object-cover object-top",
+          logoBorder && "border-1",
+        ]}
+      />
+      <div class="[&_p]:w-full [&_p]:text-sm [&_p]:font-light [&_p]:tracking-wide lg:[&_p]:text-base xl:[&_p]:text-lg [&_strong]:font-bold">
+        {title && (
+          <h3 class="w-full text-lg font-bold tracking-wide text-nowrap lg:text-xl xl:text-2xl">
+            {title}
+          </h3>
+        )}
+        <Content />
+      </div>
+    </div>
+  </div>
+</li>

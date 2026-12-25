@@ -1,0 +1,104 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import habitstamp from "../assets/images/logo-habitstamp.png";
+import villagak from "../assets/images/logo-villagak.png";
+import znanV1 from "../assets/images/logo-znanv1.png";
+import znanV2 from "../assets/images/profile.png";
+import { profile } from "../data/profile";
+import Icon from "./Icon.astro";
+
+/** 옆 메뉴의 내용. 넓은 화면의 옆 칸과 좁은 화면의 서랍이 함께 쓴다 */
+interface Props {
+  home: boolean;
+}
+
+interface Item {
+  label: string;
+  href: string;
+  icon?: string;
+  logo?: ImageMetadata;
+  logoClass?: string;
+}
+
+const top = Astro.props.home ? "#intro" : "/";
+const groups: { title: string; items: Item[] }[] = [
+  { title: "Menu", items: [{ label: "Home", href: top, icon: "house" }] },
+  {
+    title: "Projects",
+    items: [
+      {
+        label: "빌라각",
+        href: "https://villagak.com",
+        logo: villagak,
+        logoClass: "scale-125",
+      },
+      {
+        label: "Portfolio V2",
+        href: top,
+        logo: znanV2,
+        logoClass: "scale-140 object-cover object-top dark:bg-gray-200",
+      },
+      {
+        label: "Portfolio V1",
+        href: "https://v1.znan.online",
+        logo: znanV1,
+        logoClass: "scale-125",
+      },
+      {
+        label: "Habitstamp",
+        href: "https://habitstamp.znan.online",
+        logo: habitstamp,
+        logoClass: "scale-180",
+      },
+    ],
+  },
+  {
+    title: "Contact Me",
+    items: [
+      { label: "Email", href: `mailto:${profile.email}`, icon: "mail" },
+      { label: "GitHub", href: profile.github, icon: "github" },
+      { label: "Instagram", href: profile.instagram, icon: "instagram" },
+    ],
+  },
+];
+---
+
+<nav
+  aria-label="메뉴"
+  class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto rounded-xl group-data-collapsed:overflow-hidden dark:bg-gray-900"
+>
+  {groups.map(({ title, items }) => (
+    <div class="relative flex w-full min-w-0 flex-col p-2">
+      <p class="text-sidebar-foreground/70 flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium transition-[margin,opacity] duration-200 ease-linear group-data-collapsed:-mt-8 group-data-collapsed:opacity-0">
+        {title}
+      </p>
+      <ul class="flex w-full min-w-0 flex-col gap-1">
+        {items.map(({ label, href, icon, logo, logoClass }) => {
+          const outside = href.startsWith("http");
+          return (
+            <li class="relative">
+              <a
+                href={href}
+                target={outside ? "_blank" : undefined}
+                rel={outside ? "noopener" : undefined}
+                class="ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden transition-[width,height,padding] group-data-collapsed:size-8! focus-visible:ring-2"
+              >
+                {icon && <Icon name={icon} class="size-4 shrink-0" />}
+                {logo && (
+                  <Image
+                    src={logo}
+                    alt=""
+                    width={64}
+                    class:list={["size-4 rounded-full", logoClass]}
+                  />
+                )}
+                <span class="ml-2 truncate">{label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

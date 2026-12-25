@@ -1,460 +1,308 @@
 ---
-import { diagrams, type DiagramId } from "../data/diagrams";
-import { describe, layout } from "../lib/diagram";
-import { icon } from "../lib/icons";
+import { Image } from "astro:assets";
+import ghcr from "../assets/images/ghcr.png";
+import {
+  type DiagramEdge,
+  type DiagramGroup,
+  type DiagramId,
+  diagrams,
+  type Flow,
+} from "../data/diagrams";
+import Icon from "./Icon.astro";
 
 interface Props {
   id: DiagramId;
-  /** 흐름마다 붙는 설명. 이름을 누르면 그 흐름이 움직인다 */
-  request: string;
-  deploy: string;
 }
 
-const { id, request, deploy } = Astro.props;
-const diagram = diagrams[id];
-const label = describe(diagram);
-const views = (["wide", "compact"] as const).map((view) => ({
-  view,
-  ...layout(diagram, view),
-}));
+const { id } = Astro.props;
+const { title, columns, groups, nodes, edges } = diagrams[id];
+const nested = groups.some((group) => "outer" in group && group.outer);
+
+const flows: { flow: Flow; name: string; color: string }[] = [
+  {
+    flow: "request",
+    name: "요청 흐름",
+    color: "text-curious-blue-600 dark:text-curious-blue-400",
+  },
+  {
+    flow: "deploy",
+    name: "배포 흐름",
+    color: "text-gray-500 dark:text-gray-400",
+  },
+];
+const colorOf = (flow: Flow) => flows.find((f) => f.flow === flow)!.color;
+
+/** 다른 흐름을 보는 동안 흐려진다 */
+const fade = (flow: Flow, amount: "line" | "label") =>
+  ({
+    line: {
+      request: "group-data-[active=deploy]/diagram:opacity-25",
+      deploy: "group-data-[active=request]/diagram:opacity-25",
+    },
+    label: {
+      request: "group-data-[active=deploy]/diagram:opacity-60",
+      deploy: "group-data-[active=request]/diagram:opacity-60",
+    },
+  })[amount][flow];
+
+const tones: Record<DiagramGroup["tone"], string> = {
+  gray: "border-gray-300 [--tint:var(--background)] dark:border-gray-700",
+  amber:
+    "border-candlelight-500 [--tint:var(--background)] dark:border-candlelight-800",
+  blue: "border-curious-blue-300 [--tint:var(--color-curious-blue-50)] dark:border-curious-blue-800 dark:[--tint:#051022]",
+};
+
+/** 이름표 배경은 테두리를 기준으로 바깥 반은 페이지 색, 안쪽 반은 묶음 색 */
+const corners: Record<NonNullable<DiagramGroup["labelAt"]>, string> = {
+  "top-left":
+    "-top-3 left-2 bg-linear-to-b from-background from-50% to-(--tint) to-50%",
+  "top-right":
+    "-top-3 right-2 bg-linear-to-b from-background from-50% to-(--tint) to-50%",
+  "bottom-left":
+    "-bottom-3 left-2 bg-linear-to-t from-background from-50% to-(--tint) to-50%",
+};
+
+const STEP_SECONDS = 1.1;
+const steps = (flow: Flow) =>
+  Math.max(...edges.filter((e) => e.flow === flow).map((e) => e.step)) + 1;
+
+const lines = edges.map((edge: DiagramEdge) => {
+  const total = steps(edge.flow);
+  return {
+    ...edge,
+    duration: `${total * STEP_SECONDS}s`,
+    keyTimes: `0;${edge.step / total};${(edge.step + 1) / total};1`,
+  };
+});
+
+/** 이름표는 마지막 선분 옆에 둔다. 세로선이면 오른쪽, 가로선이면 위쪽 */
+const vertical = (route: string) => route === "tb" || route === "bt";
+const beside = (edge: DiagramEdge) => [
+  vertical(edge.compact)
+    ? "@max-2xl:ml-2 @max-2xl:-translate-y-1/2"
+    : "@max-2xl:-mt-2 @max-2xl:-translate-x-1/2 @max-2xl:-translate-y-full",
+  vertical(edge.wide)
+    ? "@2xl:ml-2 @2xl:-translate-y-1/2"
+    : "@2xl:-mt-2 @2xl:-translate-x-1/2 @2xl:-translate-y-full",
+];
 ---
 
-<figure class="diagram">
-  {views.map(({ view, width, height, nodes, groups, edges }) => (
-    <svg
-      class={view}
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      role="img"
-      aria-label={label}
-    >
-      {groups.map(
-        ({ id: group, label: name, icon: mark, labelAt, inner, box }) => {
-          const art = mark && icon(mark, `${id}-${view}-${group}`);
-          const y = labelAt === "bottom-left" ? box.y + box.h - 11 : box.y + 20;
-          const right = labelAt === "top-right";
-          const x = right ? box.x + box.w - 10 : box.x + 10 + (art ? 20 : 0);
-          return (
-            <g class:list={["group", { inner }]}>
-              <rect
-                class="box"
-                x={box.x}
-                y={box.y}
-                width={box.w}
-                height={box.h}
-                rx="6"
-              />
-              {art && !right && (
-                <svg
-                  x={box.x + 10}
-                  y={y - 12}
-                  width="15"
-                  height="15"
-                  viewBox={art.viewBox}
-                  set:html={art.body}
-                />
-              )}
-              <text x={x} y={y} text-anchor={right ? "end" : "start"}>
-                {name}
-              </text>
-            </g>
-          );
-        }
-      )}
-      {edges.map(({ flow, step, steps, path, arrow, label: text }) => (
-        <g class:list={["edge", flow]}>
-          <path class="line" d={path} />
-          <path class="arrow" d={arrow} />
-          <path
-            class={`dot steps-${steps} step-${step}`}
-            d={path}
-            pathLength="1"
+<div
+  role="group"
+  aria-label={`${title} 구성도`}
+  data-diagram
+  class="group/diagram @container w-full rounded-sm border-2 border-gray-800 dark:border-gray-500"
+>
+  <div class="flex gap-2 px-4 pt-4 @2xl:px-6">
+    {flows.map(({ flow, name, color }) => (
+      <button
+        type="button"
+        data-flow={flow}
+        aria-pressed="false"
+        class:list={[
+          "flex cursor-pointer items-center gap-2 rounded-full border-1 px-3 py-1.5 text-sm transition-colors not-aria-pressed:border-gray-300 not-aria-pressed:hover:border-current aria-pressed:border-current aria-pressed:font-semibold dark:not-aria-pressed:border-gray-700 dark:not-aria-pressed:hover:border-current",
+          color,
+        ]}
+      >
+        <svg aria-hidden="true" width="20" height="2" class="shrink-0">
+          <line
+            x2="20"
+            y1="1"
+            y2="1"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-dasharray={flow === "deploy" ? "4 4" : undefined}
           />
-          {text && (
-            <text
-              x={text.x}
-              y={text.y}
-              text-anchor={text.side ? "start" : "middle"}
-            >
-              {text.text}
-            </text>
-          )}
-        </g>
-      ))}
-      {nodes.map(({ id: node, label: name, lines, sub, icons, pill, box }) => {
-        const split = lines && name.length * 7.4 > box.w - 8;
-        const rows = [...(split ? lines : [name])];
-        const cx = box.x + box.w / 2;
-        const art = icons.map((n, i) => icon(n, `${id}-${view}-${node}-${i}`));
-        const size = pill ? 18 : 26;
-        const tall = size + 10 + rows.length * 16 + (sub ? 15 : 0);
-        const top = box.y + (box.h - tall) / 2;
-        const row = icons.length * size + (icons.length - 1) * 6;
-        return (
-          <g class="node">
-            <rect
-              class="box"
-              x={box.x}
-              y={box.y}
-              width={box.w}
-              height={box.h}
-              rx={pill ? box.h / 2 : 6}
-            />
-            {art.map((a, i) => (
-              <svg
-                x={pill ? box.x + 14 : cx - row / 2 + i * (size + 6)}
-                y={pill ? box.y + (box.h - size) / 2 : top}
-                width={size}
-                height={size}
-                viewBox={a.viewBox}
-                set:html={a.body}
-              />
-            ))}
-            {pill ? (
-              <text x={box.x + 39} y={box.y + box.h / 2 + 5}>
-                {name}
-              </text>
-            ) : (
-              rows.map((line, i) => (
-                <text x={cx} y={top + size + 22 + i * 16} text-anchor="middle">
-                  {line}
-                </text>
-              ))
-            )}
-            {sub && (
-              <text
-                class="sub"
-                x={cx}
-                y={top + size + 21 + rows.length * 16}
-                text-anchor="middle"
-              >
-                {sub}
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  ))}
-  <figcaption class="flows">
-    {[
-      { flow: "request", name: "요청 흐름", text: request },
-      { flow: "deploy", name: "배포 흐름", text: deploy },
-    ].map(({ flow, name, text }) => (
-      <div class={flow}>
-        <label>
-          <input type="checkbox" />
-          <svg width="26" height="12" aria-hidden="true">
-            <path d="M0 6h26" />
-            <circle cx="13" cy="6" r="5" />
-          </svg>
-          {name}
-        </label>
-        <p>{text}</p>
+        </svg>
+        {name}
+        <Icon name="play" class="h-3 w-3 in-aria-pressed:hidden" />
+        <Icon name="pause" class="hidden h-3 w-3 in-aria-pressed:block" />
+      </button>
+    ))}
+  </div>
+
+  <div
+    data-canvas
+    class:list={[
+      "relative mx-auto grid max-w-md grid-cols-3 items-center gap-x-8 px-6 pt-10 pb-10 @2xl:max-w-none @2xl:px-10",
+      columns === 5
+        ? "@2xl:grid-cols-5 @2xl:gap-x-16 @3xl:gap-x-20"
+        : "@2xl:grid-cols-4 @2xl:gap-x-20",
+      nested ? "gap-y-16 @2xl:gap-y-20 @2xl:pt-16" : "gap-y-13",
+    ]}
+  >
+    {groups.map((group: DiagramGroup) => (
+      <div
+        data-box={group.id}
+        data-group
+        class:list={[
+          "relative self-stretch border-1 bg-(--tint)",
+          group.at,
+          group.outer
+            ? "-mx-5 -mt-7 -mb-5 @2xl:-mx-7 @2xl:-mt-11 @2xl:-mb-7"
+            : "-mx-3 -my-4 @2xl:-mx-4 @2xl:-my-5",
+          tones[group.tone],
+        ]}
+      >
+        <p
+          class:list={[
+            "absolute flex h-6 items-center gap-1 px-1 text-xs font-semibold",
+            corners[group.labelAt ?? "top-left"],
+          ]}
+        >
+          {group.icon && <Icon name={group.icon} class="h-4 w-4 shrink-0" />}
+          {group.label}
+        </p>
       </div>
     ))}
-  </figcaption>
-</figure>
 
-<style>
-  .diagram {
-    container-type: inline-size;
-    background: var(--paper);
-  }
+    <svg
+      data-lines
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+    >
+      <defs>
+        {flows.map(({ flow, color }) => (
+          <marker
+            id={`${id}-${flow}`}
+            class={color}
+            viewBox="0 0 8 8"
+            refX="7.5"
+            refY="4"
+            markerWidth="8"
+            markerHeight="8"
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+          </marker>
+        ))}
+      </defs>
+      {lines.map((edge) => (
+        <g
+          data-edge={JSON.stringify([
+            edge.from,
+            edge.to,
+            edge.compact,
+            edge.wide,
+            edge.bend,
+          ])}
+          class:list={[
+            "transition-opacity duration-300",
+            colorOf(edge.flow),
+            fade(edge.flow, "line"),
+          ]}
+        >
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width={edge.flow === "request" ? 2 : 1.5}
+            stroke-dasharray={edge.flow === "deploy" ? "5 4" : undefined}
+            marker-end={`url(#${id}-${edge.flow})`}
+          />
+          <circle
+            r="5"
+            fill="currentColor"
+            opacity="0"
+            class:list={[
+              "hidden",
+              edge.flow === "request"
+                ? "motion-safe:group-data-[active=request]/diagram:block"
+                : "motion-safe:group-data-[active=deploy]/diagram:block",
+            ]}
+          >
+            <animateMotion
+              path="M0 0"
+              dur={edge.duration}
+              repeatCount="indefinite"
+              calcMode="linear"
+              keyPoints="0;0;1;1"
+              keyTimes={edge.keyTimes}
+            />
+            <animate
+              attributeName="opacity"
+              dur={edge.duration}
+              repeatCount="indefinite"
+              calcMode="discrete"
+              values="0;1;0;0"
+              keyTimes={edge.keyTimes}
+            />
+          </circle>
+        </g>
+      ))}
+    </svg>
 
-  .flows {
-    display: grid;
-    gap: 1.75rem;
-    margin-block-start: 2rem;
+    {nodes.map((node) => (
+      <div
+        data-box={node.id}
+        class:list={[
+          "bg-background relative flex min-w-0 items-center justify-center gap-1.5 border-1 border-gray-500 px-0.5 text-center",
+          node.at,
+          "pill" in node
+            ? "justify-self-center rounded-full px-5 py-2 @2xl:px-4 @3xl:px-5"
+            : "min-h-21 flex-col py-2",
+        ]}
+      >
+        <span class="flex h-6 items-center gap-1.5">
+          {node.icons.map((name) =>
+            name === "ecr" ? (
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center bg-[#ED7100] text-white">
+                <Icon name="container" class="h-4 w-4" />
+              </span>
+            ) : name === "ghcr" ? (
+              <Image
+                src={ghcr}
+                alt=""
+                width={72}
+                class="h-6 w-6 rounded-full bg-black dark:bg-white"
+              />
+            ) : (
+              <Icon
+                name={name}
+                class={
+                  name === "nextjs"
+                    ? "h-6 w-6 shrink-0 rounded-full dark:ring-1 dark:ring-gray-500"
+                    : "h-6 w-6 shrink-0"
+                }
+              />
+            )
+          )}
+        </span>
+        <span class="text-xs leading-tight font-semibold @3xl:text-sm">
+          {node.label}
+          {"sub" in node && (
+            <span class="mt-0.5 block text-xs font-light">{node.sub}</span>
+          )}
+        </span>
+      </div>
+    ))}
 
-    label {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      inline-size: fit-content;
-      min-block-size: 2.75rem;
-      padding-inline: 1rem 1.125rem;
-      border: 1.5px solid currentColor;
-      border-radius: 99px;
-      font-weight: 600;
-      cursor: pointer;
+    {lines.map(
+      (edge) =>
+        edge.label && (
+          <span
+            data-label={`${edge.from}-${edge.to}`}
+            hidden
+            class:list={[
+              "pointer-events-none absolute text-xs leading-none whitespace-nowrap transition-opacity duration-300",
+              beside(edge),
+              fade(edge.flow, "label"),
+            ]}
+          >
+            {edge.compactLabel ? (
+              <>
+                <span class="@2xl:hidden">{edge.compactLabel}</span>
+                <span class="hidden @2xl:inline">{edge.label}</span>
+              </>
+            ) : (
+              edge.label
+            )}
+          </span>
+        )
+    )}
+  </div>
+</div>
 
-      &:has(:checked) {
-        background: currentColor;
-
-        /* 바탕을 글자색으로 채우고 글자는 종이색으로 뒤집는다 */
-        -webkit-text-fill-color: var(--paper);
-
-        svg {
-          color: var(--paper);
-        }
-      }
-
-      &:has(:focus-visible) {
-        outline: 3px solid var(--day);
-        outline-offset: 2px;
-      }
-    }
-
-    input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    path {
-      stroke: currentColor;
-      stroke-width: 2.5;
-    }
-
-    circle {
-      fill: currentColor;
-    }
-
-    .deploy path {
-      stroke-dasharray: 5 3.4;
-    }
-
-    p {
-      margin-block-start: 0.75rem;
-      max-inline-size: 34em;
-      color: var(--ink);
-    }
-  }
-
-  .request {
-    color: var(--eve-text);
-  }
-
-  .deploy {
-    color: var(--ink-soft);
-  }
-
-  .wide,
-  .compact {
-    block-size: auto;
-    margin-inline: auto;
-  }
-
-  .wide {
-    display: none;
-    inline-size: 100%;
-  }
-
-  .compact {
-    inline-size: min(100%, 26rem);
-  }
-
-  @container (width >= 40rem) {
-    .flows {
-      grid-template-columns: 1fr 1fr;
-      gap: 2.5rem;
-    }
-
-    .wide {
-      display: block;
-    }
-
-    .compact {
-      display: none;
-    }
-  }
-
-  text {
-    fill: currentColor;
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .compact text {
-    font-size: 13px;
-  }
-
-  .group {
-    color: var(--ink-soft);
-
-    .box {
-      fill: none;
-      stroke: var(--rule);
-      stroke-width: 1.5;
-    }
-
-    &.inner .box {
-      fill: var(--wash);
-    }
-
-    text {
-      font-size: 12px;
-    }
-  }
-
-  .node {
-    color: var(--ink);
-
-    .box {
-      fill: var(--paper);
-      stroke: currentColor;
-      stroke-width: 1.5;
-    }
-
-    .sub {
-      fill: var(--ink-soft);
-      font-size: 11.5px;
-      font-weight: 400;
-    }
-  }
-
-  .edge {
-    transition: opacity 0.25s;
-
-    text {
-      fill: var(--ink-soft);
-      font-size: 12px;
-      font-weight: 500;
-      /* 선과 겹쳐도 읽히게 바탕색 테두리를 두른다 */
-      paint-order: stroke;
-      stroke: var(--paper);
-      stroke-width: 5px;
-      stroke-linejoin: round;
-    }
-  }
-
-  .line {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-  }
-
-  .edge.deploy .line {
-    stroke-width: 2;
-    stroke-dasharray: 5 4;
-  }
-
-  .edge.request {
-    color: var(--eve);
-  }
-
-  .arrow {
-    fill: currentColor;
-  }
-
-  /* 길이가 거의 없는 점선 한 토막이 선을 따라 움직인다 */
-  .dot {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 11;
-    stroke-linecap: round;
-    stroke-dasharray: 0.001 2;
-    visibility: hidden;
-  }
-
-  .diagram:has(.flows .request :checked) .edge.request .dot,
-  .diagram:has(.flows .deploy :checked) .edge.deploy .dot {
-    visibility: visible;
-    opacity: 0;
-    animation: pass-1 1.1s linear infinite;
-
-    &.steps-2 {
-      animation-name: pass-2;
-      animation-duration: 2.2s;
-    }
-
-    &.steps-3 {
-      animation-name: pass-3;
-      animation-duration: 3.3s;
-    }
-
-    &.steps-4 {
-      animation-name: pass-4;
-      animation-duration: 4.4s;
-    }
-
-    &.step-1 {
-      animation-delay: 1.1s;
-    }
-
-    &.step-2 {
-      animation-delay: 2.2s;
-    }
-
-    &.step-3 {
-      animation-delay: 3.3s;
-    }
-  }
-
-  /* 하나만 골랐을 때는 다른 흐름을 뒤로 물린다 */
-  .diagram:has(.flows .request :checked):not(:has(.flows .deploy :checked))
-    .edge.deploy,
-  .diagram:has(.flows .deploy :checked):not(:has(.flows .request :checked))
-    .edge.request {
-    opacity: 0.25;
-  }
-
-  @keyframes pass-1 {
-    from {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-
-    to {
-      opacity: 1;
-      stroke-dashoffset: -1;
-    }
-  }
-
-  @keyframes pass-2 {
-    0% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-
-    50% {
-      opacity: 1;
-      stroke-dashoffset: -1;
-    }
-
-    50.01%,
-    100% {
-      opacity: 0;
-      stroke-dashoffset: -1;
-    }
-  }
-
-  @keyframes pass-3 {
-    0% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-
-    33.33% {
-      opacity: 1;
-      stroke-dashoffset: -1;
-    }
-
-    33.34%,
-    100% {
-      opacity: 0;
-      stroke-dashoffset: -1;
-    }
-  }
-
-  @keyframes pass-4 {
-    0% {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-
-    25% {
-      opacity: 1;
-      stroke-dashoffset: -1;
-    }
-
-    25.01%,
-    100% {
-      opacity: 0;
-      stroke-dashoffset: -1;
-    }
-  }
-</style>
+<script>
+  import "../scripts/diagram";
+</script>
