@@ -1,0 +1,39 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<div class="flex items-center space-x-2">
+  <Icon name="sun" class="h-4 w-4 md:h-5 md:w-5" />
+  <button
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="어두운 화면"
+    data-theme-switch
+    class="focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-primary inline-flex h-[1.15rem] w-8 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-gray-500 shadow-xs transition-all outline-none focus-visible:ring-[3px]"
+  >
+    <span class="bg-background dark:bg-primary-foreground pointer-events-none block size-4 rounded-full transition-transform dark:translate-x-[calc(100%-2px)]"></span>
+  </button>
+  <Icon name="moon" class="h-4 w-4 md:h-5 md:w-5" />
+</div>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector("[data-theme-switch]");
+  const show = () =>
+    button?.setAttribute(
+      "aria-checked",
+      String(root.classList.contains("dark"))
+    );
+
+  show();
+  button?.addEventListener("click", () => {
+    const dark = root.classList.toggle("dark");
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {
+      // 저장이 막힌 브라우저에서는 이 페이지에서만 바뀐다
+    }
+    show();
+  });
+</script>

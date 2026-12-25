@@ -2,33 +2,29 @@
 
 풀스택 개발자 박진완의 소개 사이트입니다. [www.znan.online](https://www.znan.online)
 
-파란 선은 낮에 회사에서 한 일, 주황 선은 퇴근 후 직접 만든 서비스입니다. 두 선이 첫 화면에서 갈라져 시간표를 따라 나란히 내려갑니다.
-
 ## 구성
 
-[Astro](https://astro.build)로 빌드한 정적 페이지를 Vercel에서 내보냅니다. 서버와 데이터베이스는 없습니다. 화면에 보내는 자바스크립트는 낮과 밤을 바꾸는 몇 줄이 전부입니다.
+[Astro](https://astro.build)와 [Tailwind CSS](https://tailwindcss.com)로 빌드한 정적 페이지를 Vercel에서 내보냅니다. 서버와 데이터베이스는 없습니다. 자바스크립트는 밝기, 메뉴, 질문 펼치기, 구성도에만 몇 KB를 씁니다.
 
 ```
 frontend/
-├── src/content/       # 글. 회사 일은 jobs, 직접 만든 것은 works
+├── src/content/       # 글. 경력은 jobs, 프로젝트는 works
 ├── src/data/          # 연락처와 구성도 데이터
-├── src/lib/           # 구성도 좌표 계산, 공유 이미지, 날짜 표기
-├── src/components/    # 시간표, 구성도, 낮밤 버튼
-├── src/pages/         # 첫 화면, 상세, 이력서, 404
-├── scripts/           # 쓰는 글자만 담은 글꼴 만들기
+├── src/components/    # 머리글, 옆 메뉴, 질문, 경력, 프로젝트, 구성도
+├── src/scripts/       # 구성도의 선을 그리는 코드
+├── src/layouts/       # 모든 페이지의 틀과 검색 정보
+├── src/pages/         # 첫 화면, 404
 └── tests/             # Playwright 검사
 ```
 
-- **구성도**는 상자 위치를 행과 열로만 적으면 빌드할 때 넓은 화면용과 좁은 화면용 SVG를 계산합니다.
-- **글꼴**은 빌드할 때 실제로 쓰는 글자만 골라 Pretendard를 다시 만듭니다. 6MB가 넘는 글꼴이 80KB 안팎으로 줄어듭니다.
-- **공유 이미지**는 페이지마다 빌드할 때 그립니다.
+- **구성도**는 상자 자리만 행과 열로 적습니다. 선은 화면에 놓인 상자를 재서 잇기 때문에 폭이 바뀌어도 맞습니다.
+- **보안 정책(CSP)**은 빌드할 때 스크립트와 스타일의 해시를 계산해 넣습니다. 그래서 HTML에 `style` 속성을 쓰면 막힙니다.
 
 ## 내용 고치기
 
-글은 `frontend/src/content` 아래 마크다운만 고치면 됩니다. 첫 화면, 상세 페이지, 이력서, 공유 이미지에 함께 반영됩니다.
-
-- 회사 일을 더할 때는 `jobs/`에 파일을 만들고 `title`과 `start`를 적습니다.
-- 직접 만든 것을 더할 때는 `works/`에 파일을 만듭니다. `page`를 적으면 상세 페이지가 생기고, 구성도는 `src/data/diagrams.ts`에 더합니다.
+- **경력**은 `src/content/jobs/`에 파일을 더합니다. `start`가 빠른 것부터 놓이고, `title`을 빼면 바로 위 회사에서 맡은 일로 묶입니다.
+- **프로젝트**는 `src/content/works/`에 파일을 더합니다. `order`가 큰 것부터 놓입니다. 구성도는 `src/data/diagrams.ts`에 더하고 그 이름을 `diagram`에 적습니다.
+- **첫 문장과 Ask Me**는 `src/pages/index.astro`에 있습니다.
 
 ## 실행
 

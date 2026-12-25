@@ -1,0 +1,93 @@
+---
+import Menu from "./Menu.astro";
+
+interface Props {
+  home: boolean;
+}
+
+const { home } = Astro.props;
+---
+
+{/* 넓은 화면: 접으면 아이콘만 남는 옆 칸 */}
+<div
+  data-sidebar
+  data-collapsed
+  class="group text-sidebar-foreground hidden lg:block"
+>
+  <div class="relative w-56 transition-[width] duration-200 ease-linear group-data-collapsed:w-16"></div>
+  <div class="fixed inset-y-0 left-0 z-10 flex h-svh w-56 p-2 pt-18 transition-[width] duration-200 ease-linear group-data-collapsed:w-[calc(--spacing(16)+2px)] md:ml-0.5">
+    <div class="bg-sidebar border-sidebar-border flex h-full w-full flex-col rounded-lg border shadow-sm">
+      <Menu home={home} />
+    </div>
+  </div>
+</div>
+
+{/* 좁은 화면: 왼쪽에서 나오는 서랍 */}
+<dialog
+  data-drawer
+  aria-label="메뉴"
+  class="bg-sidebar text-sidebar-foreground open:animate-in open:slide-in-from-left data-closing:animate-out data-closing:slide-out-to-left backdrop:animate-in backdrop:fade-in-0 data-closing:backdrop:animate-out data-closing:backdrop:fade-out-0 inset-y-0 left-0 h-dvh max-h-none w-56 flex-col border-r shadow-lg ease-in-out fill-mode-forwards backdrop:bg-black/50 backdrop:fill-mode-forwards open:flex open:duration-500 data-closing:duration-300"
+>
+  <button type="button" data-drawer-close class="sr-only">
+    메뉴 닫기
+  </button>
+  <Menu home={home} />
+</dialog>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>("[data-sidebar]");
+  const drawer = document.querySelector<HTMLDialogElement>("[data-drawer]");
+  const button = document.querySelector("[data-menu-toggle]");
+  const wide = matchMedia("(min-width: 1024px)");
+
+  const report = () =>
+    button?.setAttribute(
+      "aria-expanded",
+      String(
+        wide.matches ? !sidebar?.hasAttribute("data-collapsed") : drawer?.open
+      )
+    );
+
+  const closeDrawer = async () => {
+    if (!drawer?.open || drawer.hasAttribute("data-closing")) return;
+    drawer.setAttribute("data-closing", "");
+    await Promise.allSettled(
+      drawer.getAnimations({ subtree: true }).map(({ finished }) => finished)
+    );
+    drawer.close();
+  };
+
+  const toggle = () => {
+    if (wide.matches) sidebar?.toggleAttribute("data-collapsed");
+    else if (drawer?.open) void closeDrawer();
+    else drawer?.showModal();
+    report();
+  };
+
+  button?.addEventListener("click", toggle);
+  addEventListener("keydown", (event) => {
+    if (event.key !== "b" || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    toggle();
+  });
+  drawer?.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    void closeDrawer();
+  });
+  drawer?.addEventListener("close", () => {
+    drawer.removeAttribute("data-closing");
+    report();
+  });
+  // 메뉴를 고르거나 바깥을 누르면 닫는다
+  drawer?.addEventListener("click", ({ target }) => {
+    if (
+      target === drawer ||
+      (target as Element).closest("a, [data-drawer-close]")
+    )
+      void closeDrawer();
+  });
+  wide.addEventListener("change", () => {
+    if (wide.matches) drawer?.close();
+    report();
+  });
+</script>

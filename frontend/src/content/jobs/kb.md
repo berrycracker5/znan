@@ -1,6 +1,8 @@
 ---
-title: KB손해보험 모바일 앱
 start: "2021-08"
+logo: ../../assets/images/logo-kb.png
 ---
 
-출동기사가 쓰는 모바일 앱의 화면과 서버를 유지보수했습니다.
+**KB손해보험** 프로젝트
+
+Mobile Web 유지보수 (FE/BE)

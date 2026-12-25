@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import { type CollectionEntry, render } from "astro:content";
+import Diagram from "./Diagram.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  work: CollectionEntry<"works">;
+}
+
+const { work } = Astro.props;
+const { title, period, logo, logoClass, tech, visit, diagram, design } =
+  work.data;
+const { Content } = await render(work);
+---
+
+<article class="w-full">
+  <div class="flex w-full items-center gap-2 pt-2 pb-4 md:pt-0">
+    <Image
+      src={logo}
+      alt=""
+      width={192}
+      class:list={["h-9 w-9 shrink-0", logoClass]}
+    />
+    <div>
+      <h3 class="text-xl font-extrabold">{title}</h3>
+      <p class="text-sm font-light">{period}</p>
+    </div>
+  </div>
+
+  <Content />
+  <ul
+    class:list={[
+      "flex flex-wrap items-start justify-start gap-2",
+      diagram ? "mt-2" : "mt-4",
+    ]}
+  >
+    {tech.map((name) => (
+      <li class="inline-flex w-fit shrink-0 items-center justify-center rounded-sm border border-gray-400 px-2 py-0.5 text-xs font-light whitespace-nowrap dark:border-gray-600">
+        {name}
+      </li>
+    ))}
+  </ul>
+  {visit && (
+    <div class="mt-2 flex w-full items-center justify-end">
+      <a
+        href={visit}
+        target="_blank"
+        rel="noopener"
+        aria-label={`Visit Project: ${title}`}
+        class="group text-end text-sm italic underline-offset-4 hover:underline md:text-base xl:text-lg"
+      >
+        Visit Project
+        <Icon
+          name="arrow-right"
+          class="ml-1 inline-block h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
+        />
+      </a>
+    </div>
+  )}
+
+  {diagram && (
+    <div class="mt-4 flex w-full min-w-fit flex-col items-start justify-center gap-y-2">
+      <h4 class="font-semibold">System Design</h4>
+      <Diagram id={diagram} />
+      {design.map((text) => (
+        <p class="ml-1 text-sm font-light">{text}</p>
+      ))}
+    </div>
+  )}
+</article>

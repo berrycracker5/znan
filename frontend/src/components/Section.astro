@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+  class?: string;
+  contentClass?: string;
+}
+
+const { title, id, class: className, contentClass } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={[
+    "flex w-full flex-col gap-y-6 px-6 md:flex-row md:px-12 lg:px-20 xl:px-30",
+    className,
+  ]}
+>
+  <h2 class="w-full font-bold md:w-1/3 md:text-xl dark:text-gray-300">
+    {title}
+  </h2>
+  <div
+    class:list={[
+      "flex w-full flex-col items-center justify-start",
+      contentClass,
+    ]}
+  >
+    <slot />
+  </div>
+</section>

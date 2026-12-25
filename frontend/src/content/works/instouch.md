@@ -1,26 +1,25 @@
 ---
 title: Instouch
-start: "2025-05"
-end: "2025-07"
-summary: 질문에 답하면 성향이 비슷한 사람의 인스타그램을 이어 주는 웹앱입니다. 그때까지 배운 기술을 모두 써 보려고 만들어 쿠버네티스에 올렸습니다.
+order: 5
+period: "2025.05 ~ 2025.07"
+logo: ../../assets/images/logo-instouch.webp
+logoClass: scale-180 rounded-sm
 tech:
-  [
-    React,
-    Node.js,
-    Express,
-    PostgreSQL,
-    GitHub Actions,
-    GHCR,
-    NGINX,
-    AWS EC2,
-    Docker,
-    Kubernetes,
-  ]
-page:
-  description: 성향이 비슷한 사람의 인스타그램을 이어 주는 웹앱 Instouch를 쿠버네티스에서 운영한 구조를 소개합니다.
-  diagrams:
-    - id: instouch
-      title: EC2 안에 쿠버네티스를 두었습니다
-      request: NGINX가 HTTPS를 맡고 요청을 쿠버네티스 클러스터로 넘깁니다. 클러스터 안에서는 HTTPRoute가 요청을 화면과 API로 나눕니다. 화면, API, 데이터베이스는 각각 다른 Deployment입니다.
-      deploy: GitHub에 올리면 GitHub Actions가 Docker 이미지를 만들어 GitHub Container Registry에 올립니다. 그다음 SSH로 서버에 접속해 Deployment가 새 이미지를 받게 합니다.
+  - React
+  - NodeJS
+  - Express
+  - PostgreSQL
+  - GitHub Actions
+  - GHCR
+  - NGINX
+  - AWS EC2
+  - Docker
+  - Kubernetes
+diagram: instouch
+design:
+  - React 와 Express 로 개발하여 GitHub 에 push 하면, GitHub Actions 를 통해 Docker 이미지를 빌드하고 GitHub Container Registry 에 업로드합니다. 해당 GHCR 을 바라보고 있는 Deployment 에 새로운 image 를 pull 시키기 위해, 서버에 SSH 로 연결하여 명령하는 것으로서 DevOps 를 구현하였습니다.
+  - EC2 서버에서는 리버스 프록시인 Nginx 에 TLS 설정을 한 뒤, 외부통신을 받아 Kubernetes Cluster로 전달합니다. Cluster 내에서는 HTTPRoute 를 통해 내부 서비스로 Routing 되며, WEB, WAS, DB 는 각각 별도의 Deployment 로 구성되어 있습니다.
 ---
+
+제가 갖고 있는 모든 기술 스택을 활용해보고자 만든 어플리케이션입니다🔥
+사용자의 응답을 기반으로, 비슷한 성향을 가진 사람들의 인스타그램 ID를 연결해주는 소셜 매칭 웹앱입니다.

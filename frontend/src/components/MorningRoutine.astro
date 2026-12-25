@@ -1,0 +1,67 @@
+---
+/** 누르면 아침에 하는 일이 작은 창으로 뜬다 */
+const routine = [
+  "기상 후 내전근 스트레칭",
+  "양치 후 물 마신 뒤 유산균 or 올리브오일 섭취",
+  "전신 폼롤러 스트레칭",
+  "구운 계란 2개와 두유 섭취",
+  "샤워 후 하루 시작",
+];
+---
+
+<button
+  type="button"
+  popovertarget="morning-routine"
+  class="ml-1 cursor-pointer font-extrabold hover:underline hover:underline-offset-3"
+>
+  모닝루틴
+</button>
+<span
+  id="morning-routine"
+  popover
+  class="bg-popover text-popover-foreground dark:bg-curious-blue-950 tracking-normal rounded-xl border p-4 shadow-md"
+>
+  {routine.map((text) => (
+    <span class="block">- {text}</span>
+  ))}
+</span>
+
+<style>
+  span[popover] {
+    margin: auto;
+    max-inline-size: calc(100vw - 2rem);
+    opacity: 0;
+    transform: scale(0.95);
+    transform-origin: top;
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      overlay 0.15s allow-discrete,
+      display 0.15s allow-discrete;
+
+    &:popover-open {
+      opacity: 1;
+      transform: none;
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-0.5rem) scale(0.95);
+      }
+    }
+  }
+
+  /* 글자 바로 아래에 붙인다. 지원하지 않는 브라우저에서는 화면 가운데에 뜬다 */
+  @supports (position-area: bottom) {
+    button {
+      anchor-name: --morning-routine;
+    }
+
+    span[popover] {
+      position-anchor: --morning-routine;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 0.25rem 1rem;
+    }
+  }
+</style>

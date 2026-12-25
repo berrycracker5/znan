@@ -1,6 +1,8 @@
 ---
-title: 마이데이터 서비스 하루조각
 start: "2022-10"
+logo: ../../assets/images/logo-haruzogak.png
 ---
 
-모바일 웹을 화면부터 서버까지 개발했습니다.
+**하루조각** 마이데이터 서비스
+
+Mobile Web 개발 (Full-Stack)

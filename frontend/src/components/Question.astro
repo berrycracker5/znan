@@ -1,0 +1,51 @@
+---
+import Icon from "./Icon.astro";
+
+/** 누르면 답이 펼쳐지는 질문 */
+interface Props {
+  id: string;
+  question: string;
+}
+
+const { id, question } = Astro.props;
+---
+
+<div class="w-full">
+  <button
+    type="button"
+    data-question
+    aria-expanded="false"
+    aria-controls={id}
+    class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-md border-2 text-start transition-all duration-500 ease-in-out not-aria-expanded:border-gray-800 not-aria-expanded:px-6 not-aria-expanded:py-6 not-aria-expanded:font-bold not-aria-expanded:tracking-wider not-aria-expanded:hover:scale-102 aria-expanded:border-transparent aria-expanded:py-2 aria-expanded:font-medium aria-expanded:text-gray-500 md:not-aria-expanded:px-8 lg:not-aria-expanded:text-lg dark:not-aria-expanded:border-gray-300 dark:aria-expanded:text-gray-400"
+  >
+    <span>{question}</span>
+    <Icon
+      name="chevron-down"
+      class="h-5 w-5 shrink-0 transition-transform duration-500 in-aria-expanded:rotate-180"
+    />
+  </button>
+  <div
+    id={id}
+    inert
+    class="grid grid-rows-[1fr] tracking-wide transition-all duration-500 ease-in-out inert:grid-rows-[0fr] inert:opacity-0"
+  >
+    <div class="overflow-hidden">
+      <div class="px-0.5 py-2">
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll("[data-question]")) {
+    const answer = document.getElementById(
+      button.getAttribute("aria-controls") ?? ""
+    );
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      if (answer) answer.inert = !open;
+    });
+  }
+</script>

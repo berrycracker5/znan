@@ -1,7 +1,7 @@
 ---
-title: LG CNS 입사
+title: LG CNS
 start: "2021-05"
-kind: milestone
+logo: ../../assets/images/logo-lg.png
 ---
 
-신입 공채로 들어와 지금까지 일하고 있습니다.
+입사 - 신입 공채

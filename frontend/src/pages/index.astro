@@ -1,44 +1,22 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import portrait from "../assets/images/portrait.png";
-import Job from "../components/Job.astro";
-import Rail from "../components/Rail.astro";
-import VillagakMap from "../components/VillagakMap.astro";
-import Work from "../components/Work.astro";
+import portrait from "../assets/images/profile.png";
+import Experience from "../components/Experience.astro";
+import Icon from "../components/Icon.astro";
+import MorningRoutine from "../components/MorningRoutine.astro";
+import Project from "../components/Project.astro";
+import Question from "../components/Question.astro";
+import Section from "../components/Section.astro";
 import { profile } from "../data/profile";
 import Base from "../layouts/Base.astro";
 
-const newest = (
-  a: { data: { start: string } },
-  b: { data: { start: string } }
-) => b.data.start.localeCompare(a.data.start);
-
-const jobs = (await getCollection("jobs")).sort(newest);
-const works = (await getCollection("works")).sort(newest);
-
-/** 회사 일마다 그동안 퇴근 후에 만든 것을 나란히 둔다 */
-const periods = jobs.map((job, i) => ({
-  job,
-  works: works.filter(
-    ({ data }) =>
-      data.start >= job.data.start &&
-      (i === 0 || data.start < jobs[i - 1]!.data.start)
-  ),
-}));
-const firstWork = works.at(-1);
-
-/** 지금 하는 것은 크게, 상세 페이지가 있으면 중간 크기로 보여 준다 */
-const size = ({ data }: (typeof works)[number]) =>
-  data.ongoing ? "large" : data.page ? "medium" : "small";
-
-const morning = [
-  "내전근 스트레칭",
-  "양치하고 물, 유산균이나 올리브오일",
-  "전신 폼롤러",
-  "구운 계란 2개와 두유",
-  "샤워하고 하루 시작",
-];
+const jobs = (await getCollection("jobs")).sort((a, b) =>
+  a.data.start.localeCompare(b.data.start)
+);
+const works = (await getCollection("works")).sort(
+  (a, b) => b.data.order - a.data.order
+);
 
 const url = new URL("/", Astro.site).href;
 const jsonLd = {
@@ -53,7 +31,7 @@ const jsonLd = {
     jobTitle: "풀스택 개발자",
     description: profile.description,
     url,
-    image: new URL("/og/home.png", Astro.site).href,
+    image: new URL("/og/znan.png", Astro.site).href,
     worksFor: { "@type": "Organization", name: "LG CNS" },
     alumniOf: {
       "@type": "CollegeOrUniversity",
@@ -65,425 +43,126 @@ const jsonLd = {
 ---
 
 <Base
-  title={`${profile.name} | 풀스택 개발자`}
+  title={profile.title}
   description={profile.description}
   path=""
-  og="home"
   jsonLd={jsonLd}
 >
-  <div class="wrap">
-    <div class="who">
-      <Image
-        src={portrait}
-        alt={`${profile.name}의 얼굴 사진`}
-        width={112}
-        densities={[1, 2, 3]}
-        loading="eager"
-        fetchpriority="high"
-      />
-      <div>
-        <h1>{profile.name}</h1>
-        <p>{profile.role}</p>
+  <div class="flex flex-col items-start justify-center gap-30 break-keep">
+    <section
+      id="intro"
+      class="flex min-h-screen w-full flex-col md:flex-row-reverse"
+    >
+      <div class="flex w-full flex-col items-center justify-center pt-20 md:max-w-1/2 md:py-20">
+        <Image
+          src={portrait}
+          alt="박진완 프로필 사진"
+          widths={[240, 360, 480, 640, 960]}
+          sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 50vw"
+          priority
+          class="max-w-1/2 rounded-full border-2 border-gray-700 bg-gray-200 md:max-w-3/5 xl:max-w-2/5"
+        />
       </div>
-    </div>
 
-    <div>
-      <p class="say day">{profile.day}</p>
-      <div class="split">
-        <Rail shape="split" />
+      <div class="flex w-full flex-col items-start justify-center gap-12 px-8 pt-12 pb-4 md:w-1/2 md:pt-16 md:pr-0 md:pl-10 lg:pl-20 xl:pl-30">
+        <div class="flex w-full flex-row items-center justify-start gap-2">
+          <p class="text-2xl tracking-wide xl:text-3xl">안녕하세요!</p>
+          <button
+            type="button"
+            data-wave
+            aria-label="손 흔들기"
+            class="animate-wiggle -mt-1 inline-block cursor-pointer text-2xl transition-transform hover:scale-125"
+          >
+            👋
+          </button>
+        </div>
+        <h1 class="text-lg font-light tracking-wide min-[22.5rem]:whitespace-nowrap md:text-xl xl:text-2xl">
+          Software Engineer 직무로 일하고 있는 <br />
+          <span class="font-bold">Full-stack Developer 박진완</span>입니다 😄
+        </h1>
+        <div class="flex w-full flex-col items-center gap-4 md:items-start">
+          <a
+            href="#ask-me"
+            class="mt-6 flex flex-col items-center text-gray-700 md:mt-10 lg:mt-16 dark:text-gray-400"
+          >
+            <span class="hover:scale-110">Let's go !</span>
+            <Icon name="chevron-down" class="mt-4 h-6 w-6 animate-bounce" />
+            <Icon name="chevron-down" class="-mt-4 h-6 w-6 animate-bounce" />
+          </a>
+        </div>
       </div>
-      <p class="say eve">{profile.evening}</p>
+    </section>
 
-      <h2 class="sr-only">해 온 일</h2>
-      <ol>
-        {periods.map(({ job, works }) => {
-          const joins = works.some((work) => work.id === firstWork?.id);
-          return (
-            <li class:list={["period", { both: works.length > 0, joins }]}>
-              <div class="left">
-                <Job job={job} />
-              </div>
-              {works.length > 0 && (
-                <div class="right">
-                  {works.map((work) => (
-                    <Work work={work} size={size(work)}>
-                      {work.id === "villagak" && (
-                        <VillagakMap sizes="(width >= 80rem) 46rem, (width >= 62rem) 60vw, 85vw" />
-                      )}
-                    </Work>
-                  ))}
-                </div>
-              )}
-              {joins && (
-                <div class="join">
-                  <Rail shape="join" />
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <Section
+      id="ask-me"
+      title="Ask Me"
+      class="scroll-mt-10 lg:scroll-mt-30"
+      contentClass="gap-y-4 md:gap-y-8"
+    >
+      <Question id="answer-now" question="현재 무엇을 하고 계신가요?">
+        <p>
+          LG CNS 소속으로 대한항공 IT 시스템 관리를 담당하고 있습니다🙂
+          <br />
+          대한항공 직원분들이 사용하는 웹 서비스를 비롯하여, Data Platform 의
+          Engine 로직 및 데이터 파이프라인을 개발하고 있습니다.
+        </p>
+      </Question>
+      <Question
+        id="answer-who"
+        question="Software Engineer 로서 본인은 어떤 사람인가요?"
+      >
+        <p>
+          제가 모르는 영역에 대해 궁금해하고 배우며, 그것으로 나만의 무언가를
+          만들 때 즐거움을 느낍니다😆
+          <br />
+          그러다보니 자연스럽게 넓은 분야를 경험하게 되었고, 다양한 기술 스택을
+          접하게 되었습니다. 그럴수록 Depth 있는 지식에 대한 중요성도 자각하게
+          되는 것 같습니다🤔
+        </p>
+      </Question>
+      <Question
+        id="answer-me"
+        question="그 외에 본인에 대해 간단히 소개해주세요"
+      >
+        <p>
+          저는 루틴을 세팅하고 그걸 꾸준히 지켜나가며 자존감을 느끼는
+          사람입니다💪
+          <br />
+          매일 같은
+          <MorningRoutine />을 지킨 후 하루를 시작합니다. 꾸준함이 그 어떤
+          것보다 어렵고 효과적이라고 생각하며, 그것이 저의 강점이라고
+          생각합니다👍
+        </p>
+      </Question>
+    </Section>
 
-    <section class="about" aria-labelledby="about">
-      <h2 id="about">어떤 사람인가요</h2>
-      <div class="words">
-        <p>
-          모르는 영역을 궁금해합니다. 배운 것으로 나만의 무언가를 만들 때 가장
-          즐겁습니다.
-        </p>
-        <p>
-          그러다 보니 자연스럽게 넓은 분야와 여러 기술을 겪었습니다. 넓어질수록
-          깊이 아는 것이 중요하다고 느낍니다.
-        </p>
-        <p>
-          강점은 꾸준함입니다. 루틴을 정하고 지키면서 자존감을 얻고, 매일 같은
-          아침을 보낸 뒤 하루를 시작합니다.
-        </p>
-      </div>
-      <h3>매일 아침</h3>
-      <ol class="morning">
-        {morning.map((step) => (
-          <li>{step}</li>
+    <Section title="Experience">
+      <ol class="flex w-full flex-col items-center">
+        {jobs.map((job, index) => (
+          <Experience job={job} index={index} />
         ))}
       </ol>
-    </section>
+      <div class="w-full" aria-hidden="true">
+        <p class="text-curious-blue-700 dark:text-curious-blue-300 -mt-3 w-6 text-center text-xl">
+          ▼
+        </p>
+      </div>
+    </Section>
 
-    <section class="contact" aria-labelledby="contact">
-      <h2 id="contact">연락처</h2>
-      <p>
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a href={profile.github}>GitHub</a>
-        <a href={profile.instagram}>Instagram</a>
-      </p>
-    </section>
+    <Section title="Projects" contentClass="gap-y-20 md:gap-y-28">
+      {works.map((work) => (
+        <Project work={work} />
+      ))}
+    </Section>
   </div>
 </Base>
 
-<style>
-  .who {
-    display: flex;
-    align-items: end;
-    gap: 1.25rem;
-    inline-size: fit-content;
-    margin-block-start: clamp(1rem, 4vw, 3rem);
-    border: var(--rail) solid var(--ink);
-    border-radius: 10px;
-    padding-inline: 1.25rem 1.75rem;
-    background: var(--wash);
-
-    img {
-      inline-size: 6rem;
-      block-size: 6rem;
-    }
-
-    div {
-      align-self: center;
-    }
-
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-    }
-
-    p {
-      color: var(--ink-soft);
-    }
-  }
-
-  .say {
-    position: relative;
-    font-size: clamp(1.75rem, 1.05rem + 3vw, 3.5rem);
-    font-weight: 700;
-    line-height: 1.28;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-
-  .day {
-    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 3vw, 2rem);
-    padding-inline-start: var(--text-x);
-  }
-
-  .eve {
-    padding-block: clamp(0.75rem, 2vw, 1.25rem) clamp(4rem, 10vw, 7.5rem);
-    padding-inline-start: var(--text-x);
-  }
-
-  /* 선은 칸마다 이어 그린다. 칸 높이가 바뀌어도 끊기지 않는다 */
-  .say::before,
-  .split::before,
-  .period::before,
-  .eve::after,
-  .both::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: calc(var(--ax) - var(--rail) / 2);
-    inline-size: var(--rail);
-    background: var(--day);
-  }
-
-  .eve::after,
-  .both::after {
-    inset-inline-start: calc(var(--bx) - var(--rail) / 2);
-    background: var(--eve);
-  }
-
-  .split {
-    position: relative;
-  }
-
-  /* 갈라지고 합쳐지는 자리에서는 회사 선이 위에 온다 */
-  .split::before,
-  .joins::before {
-    z-index: 1;
-  }
-
-  /* 처음 열 때 상자에서 선이 나와 갈라지는 모습을 한 번만 보여 준다 */
-  @media (prefers-reduced-motion: no-preference) {
-    .day::before,
-    .split,
-    .eve::before,
-    .eve::after {
-      animation: draw 0.35s linear backwards;
-    }
-
-    .split {
-      animation-name: draw-split;
-      animation-duration: 0.55s;
-      animation-delay: 0.35s;
-    }
-
-    .eve::before,
-    .eve::after {
-      animation-duration: 0.5s;
-      animation-timing-function: ease-out;
-      animation-delay: 0.9s;
-    }
-  }
-
-  @keyframes draw {
-    from {
-      clip-path: inset(0 0 100%);
-    }
-
-    to {
-      clip-path: inset(0);
-    }
-  }
-
-  @keyframes draw-split {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-
-    to {
-      clip-path: inset(0);
-    }
-  }
-
-  .period {
-    position: relative;
-    padding-block-end: 4rem;
-  }
-
-  /* 마지막 정거장에서 선이 끝난다 */
-  .period:last-child {
-    padding-block-end: 0;
-  }
-
-  .period:last-child::before {
-    inset-block-end: auto;
-    block-size: 0.9rem;
-  }
-
-  .right {
-    /* 정거장이 선 위에 놓이게 한다 */
-    position: relative;
-    z-index: 1;
-
-    --work-x: 0rem;
-    --gap: calc(var(--text-x) - var(--bx));
-
-    display: grid;
-    gap: 3.5rem;
-    margin-block-start: 3rem;
-  }
-
-  .joins {
-    padding-block-end: 0;
-  }
-
-  .join {
-    padding-block: 3rem 5rem;
-  }
-
-  .joins::after {
-    inset-block-end: calc(
-      5rem + min(3.5rem, var(--bx) - var(--ax)) - var(--rail)
-    );
-  }
-
-  @media (width >= 62rem) {
-    .eve {
-      padding-inline-start: calc(var(--bx) + var(--text-x));
-    }
-
-    .both {
-      display: grid;
-      grid-template-columns: calc(var(--bx) + var(--text-x) - 1.5rem) 1fr;
-    }
-
-    .left {
-      padding-inline-end: 3.5rem;
-    }
-
-    /* 지금 하는 두 가지 일의 정거장 높이를 맞춘다 */
-    .period:first-child .left {
-      padding-block-start: 0.85rem;
-    }
-
-    .both .left > :global(*) {
-      position: sticky;
-      inset-block-start: 3rem;
-    }
-
-    .right {
-      --work-x: calc(var(--bx) + var(--text-x) - 1.5rem);
-      --gap: var(--text-x);
-
-      margin-block-start: 0;
-      gap: 4.5rem;
-    }
-
-    .join {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .about,
-  .contact {
-    margin-block-start: clamp(5rem, 11vw, 9rem);
-
-    h2 {
-      font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
-      font-weight: 700;
-    }
-  }
-
-  .words {
-    display: grid;
-    gap: 1rem;
-    max-inline-size: 38em;
-    margin-block-start: 1.25rem;
-    font-size: 1.1875rem;
-  }
-
-  .about h3 {
-    margin-block-start: 3rem;
-    font-size: 1.25rem;
-  }
-
-  .morning {
-    position: relative;
-    display: grid;
-    gap: 1.25rem;
-    margin-block-start: 1.25rem;
-
-    li {
-      position: relative;
-      padding-inline-start: 2.25rem;
-    }
-
-    li::before,
-    li:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      inset-inline-start: 0;
-      background: var(--ink);
-    }
-
-    li::before {
-      inset-block-start: 0.4rem;
-      z-index: 1;
-      inline-size: var(--stop);
-      block-size: var(--stop);
-      border: var(--rail) solid var(--ink);
-      border-radius: 50%;
-      background: var(--paper);
-    }
-
-    li:not(:last-child)::after {
-      inset-block: 0.75rem -1.75rem;
-      inset-inline-start: calc((var(--stop) - var(--rail)) / 2);
-      inline-size: var(--rail);
-    }
-  }
-
-  @media (width >= 48rem) {
-    .morning {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0;
-
-      li {
-        padding-block-start: 2.25rem;
-        padding-inline: 0 1.25rem;
-      }
-
-      li::before {
-        inset-block-start: 0;
-      }
-
-      li:not(:last-child)::after {
-        inset-block: calc((var(--stop) - var(--rail)) / 2) auto;
-        inset-inline: 0;
-        inline-size: auto;
-        block-size: var(--rail);
-      }
-    }
-  }
-
-  .contact {
-    margin-block-start: clamp(4rem, 8vw, 6rem);
-
-    p {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1.75rem;
-      margin-block-start: 1rem;
-      font-size: 1.1875rem;
-    }
-
-    a {
-      padding-block: 0.375rem;
-    }
-  }
-
-  /* 넓은 화면에서는 시간표와 같은 두 열에 맞춘다 */
-  @media (width >= 62rem) {
-    .about,
-    .contact {
-      display: grid;
-      grid-template-columns: calc(var(--bx) + var(--text-x)) 1fr;
-      align-items: baseline;
-
-      > * {
-        margin-block-start: 0;
-      }
-    }
-
-    .about {
-      row-gap: 4rem;
-    }
-
-    .about h3 {
-      align-self: start;
-      margin-block-start: 0;
-    }
-
-    .morning {
-      padding-block-start: 0.3rem;
-    }
-  }
-</style>
+<script>
+  // 손을 누를 때마다 다시 흔든다
+  const wave = document.querySelector<HTMLElement>("[data-wave]");
+  wave?.addEventListener("click", () => {
+    wave.classList.remove("animate-wiggle");
+    void wave.offsetWidth;
+    wave.classList.add("animate-wiggle");
+  });
+</script>
