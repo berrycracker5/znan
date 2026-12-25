@@ -100,7 +100,7 @@
   }
 
   html {
-    @apply has-[dialog[open]]:overflow-hidden motion-safe:scroll-smooth;
+    @apply has-[dialog[open]]:[scrollbar-gutter:stable] has-[dialog[open]]:overflow-hidden motion-safe:scroll-smooth;
   }
 
   body {
