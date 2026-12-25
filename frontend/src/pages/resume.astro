@@ -1,0 +1,314 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+import { month, period, since } from "../lib/period";
+
+const newest = (
+  a: { data: { start: string } },
+  b: { data: { start: string } }
+) => b.data.start.localeCompare(a.data.start);
+
+const jobs = (
+  await getCollection("jobs", ({ data }) => data.kind === "work")
+).sort(newest);
+const joined = await getEntry("jobs", "lgcns");
+const school = await getEntry("jobs", "seoultech");
+const cka = await getEntry("works", "cka");
+const works = (
+  await getCollection(
+    "works",
+    ({ id, data }) => data.page !== undefined || id === "caringnote"
+  )
+).sort(newest);
+
+/** 위 서비스와 회사 일에서 실제로 쓴 것만 적는다 */
+const skills = [
+  ["화면", "TypeScript, React, Next.js, Vite, Tailwind CSS"],
+  ["서버", "Python, FastAPI, Java, Spring Boot, Node.js, Express"],
+  ["데이터", "PostgreSQL, PostGIS, DynamoDB"],
+  ["운영", "AWS, Docker, Kubernetes, Terraform, GitHub Actions, NGINX, Caddy"],
+];
+---
+
+<Base
+  title="이력서 | 박진완"
+  description="LG CNS 풀스택 개발자 박진완의 이력서입니다. 인쇄하거나 PDF로 저장할 수 있습니다."
+  path="resume"
+  og="resume"
+>
+  <article class="wrap">
+    <header>
+      <div>
+        <h1>{profile.name}</h1>
+        <p>{profile.role}</p>
+      </div>
+      <address>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href="https://www.znan.online">www.znan.online</a>
+        <a href={profile.github}>github.com/berrycracker5</a>
+      </address>
+      <button type="button" hidden>
+        PDF로 저장
+      </button>
+    </header>
+
+    <p class="lead">
+      {profile.day} {profile.evening}
+    </p>
+
+    <section>
+      <h2>경력</h2>
+      <div class="rows">
+        <div class="row head">
+          <p>{month(joined!.data.start)} ~ 지금</p>
+          <h3>LG CNS</h3>
+        </div>
+        {jobs.map((job) => (
+          <div class="row">
+            <p>{since(job.data.start, job.data.ongoing)}</p>
+            <div>
+              <h4>{job.data.title}</h4>
+              <p>{job.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>직접 만든 서비스</h2>
+      <div class="rows">
+        {works.map(({ id, data }) => (
+          <div class="row">
+            <p>{period(data.start, data.end, data.ongoing)}</p>
+            <div>
+              <h3>
+                {data.page ? (
+                  <a href={`/work/${id}`}>{data.title}</a>
+                ) : (
+                  data.title
+                )}
+              </h3>
+              <p>{data.summary}</p>
+              <p class="tech">{data.tech.join(", ")}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>기술</h2>
+      <dl class="rows">
+        {skills.map(([name, list]) => (
+          <div class="row">
+            <dt>{name}</dt>
+            <dd>{list}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>자격과 학력</h2>
+      <div class="rows">
+        <div class="row">
+          <p>{month(cka!.data.start)}</p>
+          <p>CKA (Certified Kubernetes Administrator)</p>
+        </div>
+        <div class="row">
+          <p>{month(school!.data.start)} 입학</p>
+          <p>서울과학기술대학교 컴퓨터공학과</p>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("header > button");
+  if (button) {
+    button.hidden = false;
+    button.addEventListener("click", () => print());
+  }
+</script>
+
+<style>
+  article {
+    max-inline-size: 54rem;
+    margin-block-start: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem 3rem;
+    padding-block-end: 1.5rem;
+    border-block-end: var(--rail) solid var(--ink);
+
+    h1 {
+      font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+  }
+
+  address {
+    display: grid;
+    inline-size: 100%;
+    font-style: normal;
+  }
+
+  button {
+    padding: 0.625rem 1.25rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ink-soft);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .lead {
+    margin-block-start: 1.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  section {
+    margin-block-start: 3rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  h3,
+  h4 {
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+
+  .rows {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 1rem;
+  }
+
+  .row {
+    display: grid;
+    gap: 0 1.5rem;
+
+    > :first-child {
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  dt {
+    font-weight: 400;
+  }
+
+  .tech {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  @media (width >= 40rem) {
+    address {
+      inline-size: auto;
+      margin-inline-start: auto;
+    }
+
+    .row {
+      grid-template-columns: 10.5rem 1fr;
+
+      > :first-child {
+        padding-block-start: 0.1rem;
+      }
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+
+  @media print {
+    article {
+      max-inline-size: none;
+      inline-size: 100%;
+      margin: 0;
+      font-size: 9.5pt;
+      line-height: 1.5;
+    }
+
+    header {
+      padding-block-end: 8pt;
+
+      h1 {
+        font-size: 22pt;
+      }
+    }
+
+    address {
+      inline-size: auto;
+      margin-inline-start: auto;
+    }
+
+    button {
+      display: none;
+    }
+
+    .lead {
+      margin-block-start: 10pt;
+      font-size: 11pt;
+    }
+
+    section {
+      margin-block-start: 14pt;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      break-after: avoid;
+    }
+
+    h3,
+    h4 {
+      font-size: 10.5pt;
+    }
+
+    .rows {
+      gap: 6pt;
+      margin-block-start: 5pt;
+    }
+
+    .row {
+      grid-template-columns: 32mm 1fr;
+      break-inside: avoid;
+    }
+
+    .tech {
+      font-size: 8.5pt;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

@@ -1,0 +1,538 @@
+---
+import { Image, Picture } from "astro:assets";
+import { getCollection, getEntry } from "astro:content";
+import mapNarrow from "../assets/images/villagak-map-narrow.webp";
+import mapWide from "../assets/images/villagak-map-wide.webp";
+import portrait from "../assets/images/portrait.png";
+import Job from "../components/Job.astro";
+import Rail from "../components/Rail.astro";
+import Work from "../components/Work.astro";
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+
+const newest = (
+  a: { data: { start: string } },
+  b: { data: { start: string } }
+) => b.data.start.localeCompare(a.data.start);
+
+const jobs = (await getCollection("jobs")).sort(newest);
+const works = (await getCollection("works")).sort(newest);
+
+/** 회사 일마다 그동안 퇴근 후에 만든 것을 나란히 둔다 */
+const periods = jobs.map((job, i) => ({
+  job,
+  works: works.filter(
+    ({ data }) =>
+      data.start >= job.data.start &&
+      (i === 0 || data.start < jobs[i - 1]!.data.start)
+  ),
+}));
+const firstWork = works.at(-1);
+
+const size = (id: string) =>
+  id === "villagak"
+    ? "large"
+    : ["habitstamp", "instouch"].includes(id)
+      ? "medium"
+      : "small";
+
+const morning = [
+  "내전근 스트레칭",
+  "양치하고 물, 유산균이나 올리브오일",
+  "전신 폼롤러",
+  "구운 계란 2개와 두유",
+  "샤워하고 하루 시작",
+];
+
+const villagak = await getEntry("works", "villagak");
+const url = new URL("/", Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url,
+  inLanguage: "ko",
+  mainEntity: {
+    "@type": "Person",
+    name: profile.name,
+    alternateName: profile.nameEn,
+    jobTitle: "풀스택 개발자",
+    description: profile.description,
+    url,
+    image: new URL("/og/home.png", Astro.site).href,
+    worksFor: { "@type": "Organization", name: "LG CNS" },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: "서울과학기술대학교",
+    },
+    sameAs: [profile.github, profile.instagram, villagak!.data.link!.url],
+  },
+};
+---
+
+<Base
+  title={`${profile.name} | 풀스택 개발자`}
+  description={profile.description}
+  path=""
+  og="home"
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <div class="who">
+      <Image
+        src={portrait}
+        alt={`${profile.name}의 얼굴 사진`}
+        width={112}
+        densities={[1, 2, 3]}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div>
+        <h1>{profile.name}</h1>
+        <p>{profile.role}</p>
+      </div>
+    </div>
+
+    <div class="lines">
+      <p class="say day">{profile.day}</p>
+      <div class="split">
+        <Rail shape="split" />
+      </div>
+      <p class="say eve">{profile.evening}</p>
+
+      <h2 class="sr-only">해 온 일</h2>
+      <ol>
+        {periods.map(({ job, works }) => {
+          const joins = works.some((work) => work.id === firstWork?.id);
+          return (
+            <li class:list={["period", { both: works.length > 0, joins }]}>
+              <div class="left">
+                <Job job={job} />
+              </div>
+              {works.length > 0 && (
+                <div class="right">
+                  {works.map((work) => (
+                    <Work work={work} size={size(work.id)}>
+                      {work.id === "villagak" && (
+                        <Fragment>
+                          <Picture
+                            class="map"
+                            src={mapWide}
+                            widths={[740, 1200, 1480]}
+                            sizes="(width >= 80rem) 46rem, (width >= 62rem) 60vw, 85vw"
+                            formats={["avif"]}
+                            fallbackFormat="webp"
+                            alt="빌라각 지도. 한강 옆 성수전략정비구역 네 곳의 경계와 사업 단계가 표시되어 있다."
+                            pictureAttributes={{ class: "map wide" }}
+                          />
+                          <Picture
+                            src={mapNarrow}
+                            widths={[380, 760, 1120]}
+                            sizes="80vw"
+                            formats={["avif"]}
+                            fallbackFormat="webp"
+                            alt="빌라각 지도. 성수전략 2구역의 경계와 사업 단계가 표시되어 있다."
+                            pictureAttributes={{ class: "map narrow" }}
+                          />
+                        </Fragment>
+                      )}
+                    </Work>
+                  ))}
+                </div>
+              )}
+              {joins && (
+                <div class="join">
+                  <Rail shape="join" />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+
+    <section class="about" aria-labelledby="about">
+      <h2 id="about">어떤 사람인가요</h2>
+      <div class="words">
+        <p>
+          모르는 영역을 궁금해합니다. 배운 것으로 나만의 무언가를 만들 때 가장
+          즐겁습니다.
+        </p>
+        <p>
+          그러다 보니 자연스럽게 넓은 분야와 여러 기술을 겪었습니다. 넓어질수록
+          깊이 아는 것이 중요하다고 느낍니다.
+        </p>
+        <p>
+          강점은 꾸준함입니다. 루틴을 정하고 지키면서 자존감을 얻고, 매일 같은
+          아침을 보낸 뒤 하루를 시작합니다.
+        </p>
+      </div>
+      <h3>매일 아침</h3>
+      <ol class="morning">
+        {morning.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="contact" aria-labelledby="contact">
+      <h2 id="contact">연락처</h2>
+      <p>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={profile.github}>GitHub</a>
+        <a href={profile.instagram}>Instagram</a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .who {
+    display: flex;
+    align-items: end;
+    gap: 1.25rem;
+    inline-size: fit-content;
+    margin-block-start: clamp(1rem, 4vw, 3rem);
+    border: var(--rail) solid var(--ink);
+    border-radius: 10px;
+    padding-inline: 1.25rem 1.75rem;
+    background: var(--wash);
+
+    img {
+      inline-size: 6rem;
+      block-size: 6rem;
+    }
+
+    div {
+      align-self: center;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    p {
+      color: var(--ink-soft);
+    }
+  }
+
+  .lines {
+    /* 상자의 둥근 모서리를 피해 조금 안쪽에서 선이 시작한다 */
+    position: relative;
+  }
+
+  .say {
+    position: relative;
+    font-size: clamp(1.75rem, 1.05rem + 3vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .day {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 3vw, 2rem);
+    padding-inline-start: var(--text-x);
+  }
+
+  .eve {
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) clamp(4rem, 10vw, 7.5rem);
+    padding-inline-start: var(--text-x);
+  }
+
+  /* 선은 칸마다 이어 그린다. 칸 높이가 바뀌어도 끊기지 않는다 */
+  .say::before,
+  .split::before,
+  .period::before,
+  .eve::after,
+  .both::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--ax) - var(--rail) / 2);
+    inline-size: var(--rail);
+    background: var(--day);
+  }
+
+  .eve::after,
+  .both::after {
+    inset-inline-start: calc(var(--bx) - var(--rail) / 2);
+    background: var(--eve);
+  }
+
+  .split {
+    position: relative;
+  }
+
+  /* 처음 열 때 상자에서 선이 나와 갈라지는 모습을 한 번만 보여 준다 */
+  @media (prefers-reduced-motion: no-preference) {
+    .day::before,
+    .split,
+    .eve::before,
+    .eve::after {
+      animation: draw 0.35s linear backwards;
+    }
+
+    .split {
+      animation-name: draw-split;
+      animation-duration: 0.55s;
+      animation-delay: 0.35s;
+    }
+
+    .eve::before,
+    .eve::after {
+      animation-duration: 0.5s;
+      animation-timing-function: ease-out;
+      animation-delay: 0.9s;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes draw-split {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .period {
+    position: relative;
+    padding-block-end: 4rem;
+  }
+
+  /* 마지막 정거장에서 선이 끝난다 */
+  .period:last-child {
+    padding-block-end: 0;
+  }
+
+  .period:last-child::before {
+    inset-block-end: auto;
+    block-size: 0.9rem;
+  }
+
+  .right {
+    /* 정거장이 선 위에 놓이게 한다 */
+    position: relative;
+    z-index: 1;
+
+    --work-x: 0rem;
+    --gap: calc(var(--text-x) - var(--bx));
+
+    display: grid;
+    gap: 3.5rem;
+    margin-block-start: 3rem;
+  }
+
+  .joins {
+    padding-block-end: 0;
+  }
+
+  .join {
+    padding-block: 3rem 5rem;
+  }
+
+  .joins::after {
+    inset-block-end: calc(
+      5rem + min(3.5rem, var(--bx) - var(--ax)) - var(--rail)
+    );
+  }
+
+  .right :global(.map img) {
+    inline-size: 100%;
+    block-size: auto;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+
+  .right :global(.map.wide) {
+    display: none;
+  }
+
+  .right :global(.map) {
+    display: block;
+    margin-block-start: 1.5rem;
+  }
+
+  @media (width >= 62rem) {
+    .eve {
+      padding-inline-start: calc(var(--bx) + var(--text-x));
+    }
+
+    .both {
+      display: grid;
+      grid-template-columns: calc(var(--bx) + var(--text-x) - 1.5rem) 1fr;
+    }
+
+    .left {
+      padding-inline-end: 3.5rem;
+    }
+
+    /* 지금 하는 두 가지 일의 정거장 높이를 맞춘다 */
+    .period:first-child .left {
+      padding-block-start: 0.85rem;
+    }
+
+    .both .left > :global(*) {
+      position: sticky;
+      inset-block-start: 3rem;
+    }
+
+    .right {
+      --work-x: calc(var(--bx) + var(--text-x) - 1.5rem);
+      --gap: var(--text-x);
+
+      margin-block-start: 0;
+      gap: 4.5rem;
+    }
+
+    .join {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .right :global(.map.wide) {
+      display: block;
+    }
+
+    .right :global(.map.narrow) {
+      display: none;
+    }
+  }
+
+  .about,
+  .contact {
+    margin-block-start: clamp(5rem, 11vw, 9rem);
+
+    h2 {
+      font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+      font-weight: 700;
+    }
+  }
+
+  .words {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 38em;
+    margin-block-start: 1.25rem;
+    font-size: 1.1875rem;
+  }
+
+  .about h3 {
+    margin-block-start: 3rem;
+    font-size: 1.25rem;
+  }
+
+  .morning {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 1.25rem;
+
+    li {
+      position: relative;
+      padding-inline-start: 2.25rem;
+    }
+
+    li::before,
+    li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      background: var(--ink);
+    }
+
+    li::before {
+      inset-block-start: 0.4rem;
+      z-index: 1;
+      inline-size: var(--stop);
+      block-size: var(--stop);
+      border: var(--rail) solid var(--ink);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+
+    li:not(:last-child)::after {
+      inset-block: 0.75rem -1.75rem;
+      inset-inline-start: calc((var(--stop) - var(--rail)) / 2);
+      inline-size: var(--rail);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .morning {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+
+      li {
+        padding-block-start: 2.25rem;
+        padding-inline: 0 1.25rem;
+      }
+
+      li::before {
+        inset-block-start: 0;
+      }
+
+      li:not(:last-child)::after {
+        inset-block: calc((var(--stop) - var(--rail)) / 2) auto;
+        inset-inline: 0;
+        inline-size: auto;
+        block-size: var(--rail);
+      }
+    }
+  }
+
+  .contact {
+    margin-block-start: clamp(4rem, 8vw, 6rem);
+
+    p {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.75rem;
+      margin-block-start: 1rem;
+      font-size: 1.1875rem;
+    }
+
+    a {
+      padding-block: 0.375rem;
+    }
+  }
+
+  /* 넓은 화면에서는 시간표와 같은 두 열에 맞춘다 */
+  @media (width >= 62rem) {
+    .about,
+    .contact {
+      display: grid;
+      grid-template-columns: calc(var(--bx) + var(--text-x)) 1fr;
+      align-items: baseline;
+
+      > * {
+        margin-block-start: 0;
+      }
+    }
+
+    .about {
+      row-gap: 4rem;
+    }
+
+    .about h3 {
+      align-self: start;
+    }
+
+    .morning {
+      padding-block-start: 0.3rem;
+    }
+  }
+</style>

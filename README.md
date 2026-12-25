@@ -1,81 +1,52 @@
-# ZNAN - Portfolio & Blog
+# znan
 
-풀스택 개발자 박진완의 포트폴리오 웹사이트입니다.
+풀스택 개발자 박진완의 소개 사이트입니다. [www.znan.online](https://www.znan.online)
 
-## 프로젝트 구조
+파란 선은 낮에 회사에서 한 일, 주황 선은 퇴근 후 직접 만든 서비스입니다. 두 선이 첫 화면에서 갈라져 시간표를 따라 나란히 내려갑니다.
+
+## 구성
+
+[Astro](https://astro.build)로 빌드한 정적 페이지를 Vercel에서 내보냅니다. 서버와 데이터베이스는 없습니다. 화면에 보내는 자바스크립트는 낮과 밤을 바꾸는 몇 줄이 전부입니다.
 
 ```
-├── frontend/          # Next.js 프론트엔드 (Vercel 배포)
-├── backend/           # Fastify 백엔드 (AWS Lambda 배포)
-├── .github/workflows/ # CI/CD (GitHub Actions)
-├── .kiro/             # Kiro IDE 설정 & steering
-├── aidlc-docs/        # AI-DLC 문서
-└── README.md
+frontend/
+├── src/content/       # 글. 회사 일은 jobs, 직접 만든 것은 works
+├── src/data/          # 연락처와 구성도 데이터
+├── src/lib/           # 구성도 좌표 계산, 공유 이미지, 날짜 표기
+├── src/components/    # 시간표, 구성도, 낮밤 버튼
+├── src/pages/         # 첫 화면, 상세, 이력서, 404
+├── scripts/           # 쓰는 글자만 담은 글꼴 만들기
+└── tests/             # Playwright 검사
 ```
 
-## 기술 스택
+- **구성도**는 상자 위치를 행과 열로만 적으면 빌드할 때 넓은 화면용과 좁은 화면용 SVG를 계산합니다.
+- **글꼴**은 빌드할 때 실제로 쓰는 글자만 골라 Pretendard를 다시 만듭니다. 6MB가 70KB 안팎으로 줄어듭니다.
+- **공유 이미지**는 페이지마다 빌드할 때 그립니다.
 
-### Frontend
-- Next.js 16 (App Router, Node.js 22)
-- React 19, TypeScript
-- Tailwind CSS 4, Radix UI
-- TanStack Query (서버 상태 관리)
-- Zustand (클라이언트 상태 관리)
-- React Hook Form + Zod (폼 검증)
+## 내용 고치기
 
-### Backend
-- Fastify 5 (Node.js 22)
-- AWS Lambda (nodejs22.x) + API Gateway
-- DynamoDB (단일 테이블 설계)
-- bcrypt (비밀번호 해싱)
+글은 `frontend/src/content` 아래 마크다운만 고치면 됩니다. 첫 화면, 상세 페이지, 이력서, 공유 이미지에 함께 반영됩니다.
 
-### 인프라 & 배포
-- Frontend: Vercel
-- Backend: AWS Lambda (GitHub Actions CI/CD)
-- Database: AWS DynamoDB
-- CDN: AWS CloudFront
+- 회사 일을 더할 때는 `jobs/`에 파일을 만들고 `title`과 `start`를 적습니다.
+- 직접 만든 것을 더할 때는 `works/`에 파일을 만듭니다. `page`를 적으면 상세 페이지가 생기고, 구성도는 `src/data/diagrams.ts`에 더합니다.
 
-## 주요 기능
+## 실행
 
-- 포트폴리오 (경력, 프로젝트, 시스템 설계)
-- 방문자 카운터 (IP 기반 일별 추적)
-- 댓글 시스템 (비밀번호 보호, 비밀 댓글)
-- 하루조각 회고 댓글
+Node.js 24가 필요합니다.
 
-## API 엔드포인트
-
-| Method | Path | 설명 |
-|--------|------|------|
-| GET | `/api/visitors-count` | 방문자 수 조회 |
-| POST | `/api/visitors` | 방문자 기록 |
-| GET | `/api/comments` | 댓글 목록 조회 |
-| POST | `/api/comments` | 댓글 작성 |
-| DELETE | `/api/comments` | 댓글 삭제 |
-| GET | `/api/haruzogak/comments` | 하루조각 댓글 조회 |
-| POST | `/api/haruzogak/comments` | 하루조각 댓글 작성 |
-| DELETE | `/api/haruzogak/comments` | 하루조각 댓글 삭제 |
-
-## 로컬 개발
-
-### Frontend
 ```bash
 cd frontend
-pnpm install
-pnpm dev        # http://localhost:8080
+npm ci
+npm run dev       # 개발 서버
+npm run build     # dist/에 빌드
+npm run check     # 타입 검사
+npm test          # 빌드한 결과를 브라우저로 검사
 ```
 
-### Backend
-```bash
-cd backend
-npm install
-npm run dev     # http://localhost:3000
-```
+배포된 사이트는 `BASE_URL=https://www.znan.online npm test`로 검사합니다.
 
-## 환경 변수
+## 배포
 
-### Backend (.env)
-```
-ZNAN_AWS_REGION=ap-northeast-2
-ZNAN_AWS_ACCESS_KEY_ID=<your-key>
-ZNAN_AWS_SECRET_ACCESS_KEY=<your-secret>
-```
+PR을 올리면 Vercel이 미리보기를 만들고 GitHub Actions가 검사합니다. `main`에 병합하면 바로 운영에 배포됩니다.
+
+2026년 12월까지의 Next.js 화면과 Fastify 서버는 [이전 커밋](https://github.com/berrycracker5/znan/tree/51feb84)에 남아 있습니다.

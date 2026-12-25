@@ -1,0 +1,151 @@
+---
+import { Font } from "astro:assets";
+import DayNight from "../components/DayNight.astro";
+import Wordmark from "../components/Wordmark.astro";
+import { profile } from "../data/profile";
+import { themeInit } from "../lib/theme-init.mjs";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** 앞뒤 빗금 없이. 첫 화면은 빈 문자열 */
+  path: string;
+  og: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const { title, description, path, og, jsonLd, noindex = false } = Astro.props;
+const canonical = new URL(path ? `/${path}` : "/", Astro.site).href;
+const image = new URL(`/og/${og}.png`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeInit} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-pretendard" preload />
+
+    <meta property="og:type" content={path ? "article" : "profile"} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd)}
+      />
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      본문으로 건너뛰기
+    </a>
+    <header class="wrap">
+      <a class="mark" href="/" aria-label="znan 첫 화면">
+        <Wordmark />
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/resume" aria-current={path === "resume" ? "page" : undefined}>
+          이력서
+        </a>
+        <a href={profile.github}>GitHub</a>
+        <a href={`mailto:${profile.email}`}>메일</a>
+      </nav>
+      <DayNight />
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <p>
+        © {new Date().getFullYear()} {profile.name}
+      </p>
+      <a href={profile.source}>이 사이트의 코드</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.25rem;
+  }
+
+  .mark {
+    margin-inline-end: auto;
+    padding-block: 0.75rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.25rem;
+
+    a {
+      padding: 0.5rem 0.625rem;
+      text-decoration: none;
+
+      &:hover,
+      &[aria-current] {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-block-start: 6rem;
+    padding-block: 1.5rem 3rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  @media (width < 30rem) {
+    nav {
+      order: 3;
+      inline-size: 100%;
+      margin-inline: -0.625rem;
+    }
+  }
+
+  @media print {
+    body > header,
+    footer,
+    .skip {
+      display: none;
+    }
+  }
+</style>
