@@ -171,10 +171,11 @@ test.describe("낮과 밤", () => {
     expect(await paper(page)).toBe(night);
     await page.goto("/resume");
     expect(await paper(page)).toBe(night);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      "content",
-      "#0d1730"
-    );
+    for (const meta of await page.locator('meta[name="theme-color"]').all())
+      await expect(meta).toHaveAttribute("content", "#0d1730");
+    await page.goBack();
+    expect(await paper(page)).toBe(night);
+    await expect(page.getByRole("radio", { name: "밤" })).toBeChecked();
   });
 });
 

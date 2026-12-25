@@ -1,11 +1,10 @@
 ---
-import { Image, Picture } from "astro:assets";
-import { getCollection, getEntry } from "astro:content";
-import mapNarrow from "../assets/images/villagak-map-narrow.webp";
-import mapWide from "../assets/images/villagak-map-wide.webp";
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
 import portrait from "../assets/images/portrait.png";
 import Job from "../components/Job.astro";
 import Rail from "../components/Rail.astro";
+import VillagakMap from "../components/VillagakMap.astro";
 import Work from "../components/Work.astro";
 import { profile } from "../data/profile";
 import Base from "../layouts/Base.astro";
@@ -29,12 +28,9 @@ const periods = jobs.map((job, i) => ({
 }));
 const firstWork = works.at(-1);
 
-const size = (id: string) =>
-  id === "villagak"
-    ? "large"
-    : ["habitstamp", "instouch"].includes(id)
-      ? "medium"
-      : "small";
+/** 지금 하는 것은 크게, 상세 페이지가 있으면 중간 크기로 보여 준다 */
+const size = ({ data }: (typeof works)[number]) =>
+  data.ongoing ? "large" : data.page ? "medium" : "small";
 
 const morning = [
   "내전근 스트레칭",
@@ -44,7 +40,6 @@ const morning = [
   "샤워하고 하루 시작",
 ];
 
-const villagak = await getEntry("works", "villagak");
 const url = new URL("/", Astro.site).href;
 const jsonLd = {
   "@context": "https://schema.org",
@@ -64,7 +59,7 @@ const jsonLd = {
       "@type": "CollegeOrUniversity",
       name: "서울과학기술대학교",
     },
-    sameAs: [profile.github, profile.instagram, villagak!.data.link!.url],
+    sameAs: [profile.github, profile.instagram],
   },
 };
 ---
@@ -92,7 +87,7 @@ const jsonLd = {
       </div>
     </div>
 
-    <div class="lines">
+    <div>
       <p class="say day">{profile.day}</p>
       <div class="split">
         <Rail shape="split" />
@@ -111,29 +106,9 @@ const jsonLd = {
               {works.length > 0 && (
                 <div class="right">
                   {works.map((work) => (
-                    <Work work={work} size={size(work.id)}>
+                    <Work work={work} size={size(work)}>
                       {work.id === "villagak" && (
-                        <Fragment>
-                          <Picture
-                            class="map"
-                            src={mapWide}
-                            widths={[740, 1200, 1480]}
-                            sizes="(width >= 80rem) 46rem, (width >= 62rem) 60vw, 85vw"
-                            formats={["avif"]}
-                            fallbackFormat="webp"
-                            alt="빌라각 지도. 한강 옆 성수전략정비구역 네 곳의 경계와 사업 단계가 표시되어 있다."
-                            pictureAttributes={{ class: "map wide" }}
-                          />
-                          <Picture
-                            src={mapNarrow}
-                            widths={[380, 760, 1120]}
-                            sizes="80vw"
-                            formats={["avif"]}
-                            fallbackFormat="webp"
-                            alt="빌라각 지도. 성수전략 2구역의 경계와 사업 단계가 표시되어 있다."
-                            pictureAttributes={{ class: "map narrow" }}
-                          />
-                        </Fragment>
+                        <VillagakMap sizes="(width >= 80rem) 46rem, (width >= 62rem) 60vw, 85vw" />
                       )}
                     </Work>
                   ))}
@@ -214,11 +189,6 @@ const jsonLd = {
     p {
       color: var(--ink-soft);
     }
-  }
-
-  .lines {
-    /* 상자의 둥근 모서리를 피해 조금 안쪽에서 선이 시작한다 */
-    position: relative;
   }
 
   .say {
@@ -349,22 +319,6 @@ const jsonLd = {
     );
   }
 
-  .right :global(.map img) {
-    inline-size: 100%;
-    block-size: auto;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-  }
-
-  .right :global(.map.wide) {
-    display: none;
-  }
-
-  .right :global(.map) {
-    display: block;
-    margin-block-start: 1.5rem;
-  }
-
   @media (width >= 62rem) {
     .eve {
       padding-inline-start: calc(var(--bx) + var(--text-x));
@@ -399,16 +353,6 @@ const jsonLd = {
 
     .join {
       grid-column: 1 / -1;
-    }
-  }
-
-  @media (width >= 40rem) {
-    .right :global(.map.wide) {
-      display: block;
-    }
-
-    .right :global(.map.narrow) {
-      display: none;
     }
   }
 

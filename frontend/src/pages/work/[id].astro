@@ -1,9 +1,7 @@
 ---
-import { Picture } from "astro:assets";
 import { getCollection, render } from "astro:content";
-import mapNarrow from "../../assets/images/villagak-map-narrow.webp";
-import mapWide from "../../assets/images/villagak-map-wide.webp";
 import Diagram from "../../components/Diagram.astro";
+import VillagakMap from "../../components/VillagakMap.astro";
 import Base from "../../layouts/Base.astro";
 import { period } from "../../lib/period";
 
@@ -47,26 +45,9 @@ const { Content } = await render(work);
     </header>
 
     {work.id === "villagak" && (
-      <div class="stop map">
+      <div class="stop">
         <h2>지도 화면</h2>
-        <Picture
-          src={mapWide}
-          widths={[740, 1100, 1600, 2200]}
-          sizes="(width >= 80rem) 60rem, 90vw"
-          formats={["avif"]}
-          fallbackFormat="webp"
-          alt="빌라각 지도. 한강 옆 성수전략정비구역 네 곳의 경계와 사업 단계가 표시되어 있다."
-          pictureAttributes={{ class: "wide" }}
-        />
-        <Picture
-          src={mapNarrow}
-          widths={[380, 760, 1120]}
-          sizes="85vw"
-          formats={["avif"]}
-          fallbackFormat="webp"
-          alt="빌라각 지도. 성수전략 2구역의 경계와 사업 단계가 표시되어 있다."
-          pictureAttributes={{ class: "narrow" }}
-        />
+        <VillagakMap sizes="(width >= 80rem) 60rem, 90vw" />
       </div>
     )}
 
@@ -216,33 +197,6 @@ const { Content } = await render(work);
       &:hover {
         background: var(--ink-soft);
       }
-    }
-  }
-
-  .map :global(picture) {
-    display: block;
-    max-inline-size: 60rem;
-    margin-block-start: 1.5rem;
-  }
-
-  .map :global(img) {
-    inline-size: 100%;
-    block-size: auto;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-  }
-
-  .map :global(.wide) {
-    display: none;
-  }
-
-  @media (width >= 48rem) {
-    .map :global(.wide) {
-      display: block;
-    }
-
-    .map :global(.narrow) {
-      display: none;
     }
   }
 
