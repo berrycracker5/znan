@@ -9,8 +9,8 @@ interface Analytics {
 const absolute = (path: string) => path.replace(/^\/?/, "/");
 
 /**
- * 방문 집계(Vercel Web Analytics) 스크립트의 속성.
- * 운영에 배포할 때만 있고, Vercel에서 집계를 끄면 없어진다.
+ * 방문 집계(Vercel Web Analytics) 스크립트의 속성. 운영에 배포할 때만 있다.
+ * Vercel에서 집계를 꺼도 주소는 들어올 수 있다. 그만 쓸 때는 Base.astro의 스크립트 줄도 지운다.
  */
 export function analyticsScript() {
   const { VERCEL_ENV, VERCEL_OBSERVABILITY_CLIENT_CONFIG } = process.env;
