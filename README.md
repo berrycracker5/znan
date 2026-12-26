@@ -45,4 +45,6 @@ npm test          # 빌드한 결과를 브라우저로 검사
 
 PR을 올리면 Vercel이 미리보기를 만들고 GitHub Actions가 검사합니다. `main`에 병합하면 바로 운영에 배포됩니다.
 
+방문은 [Vercel Web Analytics](https://vercel.com/docs/analytics)로 셉니다. 쿠키를 쓰지 않고, 운영에 배포할 때만 스크립트를 넣습니다. `npm test`로 배포된 사이트를 검사해도 방문으로 세지 않습니다.
+
 2026년 12월까지의 Next.js 화면과 Fastify 서버는 [이전 커밋](https://github.com/berrycracker5/znan/tree/51feb84)에 남아 있습니다.
