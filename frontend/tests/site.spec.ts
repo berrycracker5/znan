@@ -1,10 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
 
 const site = "https://www.znan.online";
 const missing = "/no-such-page";
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1440, height: 900 };
+
+/** 방문 집계 스크립트를 빈 파일로 바꾼다. 검사한 것이 방문으로 세어지면 안 된다 */
+const test = base.extend({
+  context: async ({ context }, use) => {
+    await context.route("**/script.js", (route) =>
+      route.fulfill({ contentType: "text/javascript", body: "" })
+    );
+    await use(context);
+  },
+});
 
 /** 콘솔 오류, 스크립트 오류, 막힌 자원(CSP 포함)을 모은다 */
 function problems(page: Page): string[] {
@@ -444,7 +454,10 @@ test.describe("자바스크립트를 끈 브라우저", () => {
 });
 
 test.describe("배포된 사이트", () => {
-  test.skip(!process.env.BASE_URL, "이동 규칙과 헤더는 Vercel이 붙인다");
+  test.skip(
+    !process.env.BASE_URL,
+    "이동 규칙, 헤더, 방문 집계는 Vercel이 붙인다"
+  );
 
   for (const [from, to, status] of [
     ["/comment", "/", 308],
@@ -464,6 +477,16 @@ test.describe("배포된 사이트", () => {
       expect((await request.get(from)).status()).toBe(200);
     });
   }
+
+  test("방문 집계 스크립트를 내려받는다", async ({ page, request }) => {
+    await page.goto("/");
+    const script = page.locator('script[src$="/script.js"]');
+    const src = (await script.getAttribute("src"))!;
+    expect(src).toMatch(/^\/\w/);
+    const response = await request.get(src);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("javascript");
+  });
 
   test("보안 헤더를 붙인다", async ({ request }) => {
     const headers = (await request.get("/")).headers();
